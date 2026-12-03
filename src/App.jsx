@@ -8,6 +8,7 @@ import Home from './pages/Home';
 import ProjectDetail from './pages/ProjectDetail';
 import { useAudio } from './context/AudioContext';
 import { useTheme } from './context/ThemeContext';
+import { useLanguage } from './context/LanguageContext';
 import useWeightedScroll from './hooks/useWeightedScroll';
 
 let hasCompletedOpeningIntro = false;
@@ -114,6 +115,7 @@ const EMPTY_TRANSITION = {
 const AppContent = () => {
   const { playClickSFX } = useAudio();
   const { isDark } = useTheme();
+  const { t } = useLanguage();
   const prefersReducedMotion = useReducedMotion();
   const location = useLocation();
 
@@ -488,11 +490,11 @@ const AppContent = () => {
           className="whatsapp-float"
           target="_blank"
           rel="noopener noreferrer"
-          aria-label="Hubungi saya di WhatsApp"
+          aria-label={t('Chat with me on WhatsApp', 'Hubungi saya di WhatsApp')}
           onClick={() => playClickSFX()}
         >
           <i className="fab fa-whatsapp"></i>
-          <span className="tooltip-text">Chat Saya</span>
+          <span className="tooltip-text">{t('Chat Me', 'Chat Saya')}</span>
         </a>
       )}
 

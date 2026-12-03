@@ -430,6 +430,7 @@ const ProjectsDoodles = React.memo(({ scrollProgress, isDark, prefersReducedMoti
         overflow: 'hidden',
         pointerEvents: 'none',
         contain: 'layout style paint',
+        opacity: isDark ? 0.34 : 0.38,
         zIndex: 0
       }}
     >

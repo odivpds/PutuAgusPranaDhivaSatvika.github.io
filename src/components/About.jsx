@@ -8,8 +8,10 @@ import certJinom from '../context/WhatsApp Image 2026-08-11 at 14.56.07.jpeg';
 import resumeFile from '../context/Resume-PutuAgusPranaDhivaSatvika.pdf';
 
 import confetti from 'canvas-confetti';
+import { useLanguage } from '../context/LanguageContext';
 
 const About = () => {
+  const { t } = useLanguage();
   const ref = useRef(null);
   const [showDownloadAlert, setShowDownloadAlert] = useState(false);
 
@@ -93,7 +95,7 @@ const About = () => {
             transition={{ duration: 0.6 }}
           >
             <h6 className="text-accent fw-bold uppercase" style={{ letterSpacing: '2px', fontSize: '0.85rem' }}>MAIN TECH STACK</h6>
-            <h4 className="text-nb-dark fw-bold h5">Teknologi & Bahasa Pemrograman</h4>
+            <h4 className="text-nb-dark fw-bold h5">{t('Technologies & Programming Languages', 'Teknologi & Bahasa Pemrograman')}</h4>
           </motion.div>
           <div className="marquee-wrapper" style={{ maskImage: 'none', WebkitMaskImage: 'none' }}>
             <div className="marquee-track">
@@ -135,19 +137,22 @@ const About = () => {
               whileInView="visible"
               viewport={{ once: true, margin: "-100px" }}
             >
-              <motion.h2 variants={itemVariants} className="section-title">Tentang Saya</motion.h2>
+              <motion.h2 variants={itemVariants} className="section-title">{t('About Me', 'Tentang Saya')}</motion.h2>
               <motion.p variants={itemVariants} className="text-nb-muted mb-4 fw-500">
-                Saya adalah mahasiswa Teknik Informatika di Institut Bisnis dan Teknologi Indonesia yang kini berprofesi sebagai junior front-end, back-end sampai fullstack developer. Memiliki minat besar dalam arsitektur software dan optimasi database. Berpengalaman dalam mengerjakan proyek sistem informasi akademik dan integrasi sistem pihak ketiga.
+                {t(
+                  'I am an Informatics Engineering student at Institut Bisnis dan Teknologi Indonesia (INSTIKI) working as a front-end, back-end, and full-stack developer. Deeply interested in software architecture and database optimization, with hands-on experience building academic information systems and integrating third-party services.',
+                  'Saya adalah mahasiswa Teknik Informatika di Institut Bisnis dan Teknologi Indonesia yang kini berprofesi sebagai junior front-end, back-end sampai fullstack developer. Memiliki minat besar dalam arsitektur software dan optimasi database. Berpengalaman dalam mengerjakan proyek sistem informasi akademik dan integrasi sistem pihak ketiga.'
+                )}
               </motion.p>
 
-              <motion.h4 variants={itemVariants} className="text-nb-dark mb-4 mt-5">Pendidikan</motion.h4>
+              <motion.h4 variants={itemVariants} className="text-nb-dark mb-4 mt-5">{t('Education', 'Pendidikan')}</motion.h4>
               <motion.div variants={itemVariants} whileHover={{ scale: 1.05, rotate: -2, x: 10, backgroundColor: 'var(--nb-surface)' }} className="education-item mb-4 ps-3 py-2 rounded" style={{ borderLeft: '4px solid var(--nb-accent)', cursor: 'pointer' }}>
-                <h6 className="text-nb-dark mb-0 fw-bold">MIPA</h6>
+                <h6 className="text-nb-dark mb-0 fw-bold">{t('Science & Mathematics', 'MIPA')}</h6>
                 <span className="text-accent small fw-bold">2019 — 2022</span>
                 <p className="text-nb-muted small mt-1">SMA Negeri 1 Tampaksiring</p>
               </motion.div>
               <motion.div variants={itemVariants} whileHover={{ scale: 1.05, rotate: 2, x: 10, backgroundColor: 'var(--nb-surface)' }} className="education-item mb-4 ps-3 py-2 rounded" style={{ borderLeft: '4px solid var(--nb-accent)', cursor: 'pointer' }}>
-                <h6 className="text-nb-dark mb-0 fw-bold">S1 Informatika</h6>
+                <h6 className="text-nb-dark mb-0 fw-bold">{t('B.Sc. in Informatics', 'S1 Informatika')}</h6>
                 <span className="text-accent small fw-bold">2022 — 2026</span>
                 <p className="text-nb-muted small mt-1">Institut Bisnis dan Teknologi Indonesia</p>
               </motion.div>
@@ -162,9 +167,9 @@ const About = () => {
               </motion.div>
 
               <motion.h4 variants={itemVariants} className="text-nb-dark mb-4 mt-5 d-flex align-items-center">
-                Sertifikasi
+                {t('Certifications', 'Sertifikasi')}
                 <span className="badge text-dark ms-3" style={{ backgroundColor: '#FFD700', border: '1px solid #1a1a2e', boxShadow: '1.5px 1.5px 0px #FF8C00', fontSize: '0.65rem', padding: '0.3rem 0.5rem', fontWeight: 'bold', letterSpacing: '0.5px' }}>
-                  <i className="fa-solid fa-hand-pointer me-1"></i>KLIK UNTUK VERIFIKASI
+                  <i className="fa-solid fa-hand-pointer me-1"></i>{t('CLICK TO VERIFY', 'KLIK UNTUK VERIFIKASI')}
                 </span>
               </motion.h4>
 
@@ -253,7 +258,7 @@ const About = () => {
                 viewport={{ once: true, margin: "-50px" }}
                 className="section-title"
               >
-                Pengalaman
+                {t('Experience', 'Pengalaman')}
               </motion.h2>
               <motion.div
                 variants={itemVariants}
@@ -270,8 +275,8 @@ const About = () => {
                 </div>
                 <p className="text-accent fw-bold mb-3">Hat and Cat Studio</p>
                 <ul className="text-nb-dark small fw-500 mb-0">
-                  <li>Membangun mekanik gameplay menggunakan JavaScript dan JSON.</li>
-                  <li>Debugging dan optimasi performa script JSON/JS.</li>
+                  <li>{t('Developed core gameplay mechanics using JavaScript and structured JSON configs.', 'Membangun mekanik gameplay menggunakan JavaScript dan JSON.')}</li>
+                  <li>{t('Debugged and optimized JSON/JS gameplay script performance.', 'Debugging dan optimasi performa script JSON/JS.')}</li>
                 </ul>
               </motion.div>
 
@@ -288,9 +293,9 @@ const About = () => {
                   <h5 className="text-nb-dark fw-bold mb-0">Full Stack Web Developer</h5>
                   <span className="badge bg-nb-pink text-dark fw-bold" style={{ backgroundColor: 'var(--nb-pink)' }}>2025</span>
                 </div>
-                <p className="text-accent fw-bold mb-3">Skripsi - INSTIKI</p>
+                <p className="text-accent fw-bold mb-3">{t('Undergraduate Thesis - INSTIKI', 'Skripsi - INSTIKI')}</p>
                 <ul className="text-nb-dark small fw-500 mb-0">
-                  <li>Membangun Sistem Informasi Monitoring Indikator Kinerja menggunakan PHP, Laravel, JavaScript dan MySQL.</li>
+                  <li>{t('Built an Academic Performance Indicator Monitoring Information System using PHP, Laravel, JavaScript, and MySQL.', 'Membangun Sistem Informasi Monitoring Indikator Kinerja menggunakan PHP, Laravel, JavaScript dan MySQL.')}</li>
                 </ul>
               </motion.div>
               <motion.div
@@ -308,12 +313,12 @@ const About = () => {
                 </div>
                 <p className="text-accent fw-bold mb-3">PT JinomNetwork (Jinom AI)</p>
                 <ul className="text-nb-dark small fw-500 mb-0">
-                  <li className="mb-2">Merancang alur (flow) dan mengembangkan antarmuka (front-end) untuk sistem multi-agent chatbot.</li>
-                  <li className="mb-2">Mengintegrasikan model AI (OpenAI compatible & Claude) ke dalam platform Jinom Panel, Fonnte, dan PingTalk.</li>
-                  <li className="mb-2">Membangun fitur AI screening untuk HR dengan image recognition dan ekstraksi titik koordinat.</li>
-                  <li className="mb-2">Mengelola Vector Database dengan injeksi dataset SOP perusahaan untuk respon AI yang relevan.</li>
-                  <li className="mb-2">Mengimplementasikan penyimpanan chat history berbasis SQLite untuk fitur sapaan otomatis terpersonalisasi.</li>
-                  <li>Optimasi performa AI melalui penyesuaian tools calling, query transformation, dan adopsi persona spesifik (AO Jinom).</li>
+                  <li className="mb-2">{t('Designed conversation flows and built front-end interfaces for a multi-agent chatbot system.', 'Merancang alur (flow) dan mengembangkan antarmuka (front-end) untuk sistem multi-agent chatbot.')}</li>
+                  <li className="mb-2">{t('Integrated AI models (OpenAI-compatible & Claude) into Jinom Panel, Fonnte, and PingTalk.', 'Mengintegrasikan model AI (OpenAI compatible & Claude) ke dalam platform Jinom Panel, Fonnte, dan PingTalk.')}</li>
+                  <li className="mb-2">{t('Built AI-assisted HR screening tools with image recognition and coordinate extraction.', 'Membangun fitur AI screening untuk HR dengan image recognition dan ekstraksi titik koordinat.')}</li>
+                  <li className="mb-2">{t('Managed Vector Databases by ingesting company SOP datasets for accurate domain responses.', 'Mengelola Vector Database dengan injeksi dataset SOP perusahaan untuk respon AI yang relevan.')}</li>
+                  <li className="mb-2">{t('Implemented SQLite-backed chat history storage enabling personalized automated greetings.', 'Mengimplementasikan penyimpanan chat history berbasis SQLite untuk fitur sapaan otomatis terpersonalisasi.')}</li>
+                  <li>{t('Tuned AI accuracy through structured tool calling, query transformation, and persona adaptation (AO Jinom).', 'Optimasi performa AI melalui penyesuaian tools calling, query transformation, dan adopsi persona spesifik (AO Jinom).')}</li>
                 </ul>
               </motion.div>
 
@@ -332,10 +337,10 @@ const About = () => {
                 </div>
                 <p className="text-accent fw-bold mb-3">PT JinomNetwork (HR Jinom)</p>
                 <ul className="text-nb-dark small fw-500 mb-0">
-                  <li className="mb-2">Membangun dashboard rekrutmen terpusat yang mengonsolidasikan data pelamar otomatis (Glints, Indeed, Portal Internal).</li>
-                  <li className="mb-2">Mengembangkan modul Analisa Kebutuhan Tenaga Kerja dengan fitur filter lanjutan.</li>
-                  <li className="mb-2">Mengotomatisasi siklus manajemen lowongan, termasuk penutupan otomatis dan notifikasi real-time.</li>
-                  <li>Meningkatkan UX tim HR dengan alur penyaringan spesifik untuk membedakan pelamar posisi Staff dan Internship.</li>
+                  <li className="mb-2">{t('Developed a centralized recruitment dashboard consolidating applicant feeds automatically from Glints, Indeed, and internal portals.', 'Membangun dashboard rekrutmen terpusat yang mengonsolidasikan data pelamar otomatis (Glints, Indeed, Portal Internal).')}</li>
+                  <li className="mb-2">{t('Built the Workforce Demand Analysis module featuring advanced multi-criteria filters.', 'Mengembangkan modul Analisa Kebutuhan Tenaga Kerja dengan fitur filter lanjutan.')}</li>
+                  <li className="mb-2">{t('Automated job listing lifecycles including scheduled closing and real-time notifications.', 'Mengotomatisasi siklus manajemen lowongan, termasuk penutupan otomatis dan notifikasi real-time.')}</li>
+                  <li>{t('Improved HR team UX with dedicated screening flows distinguishing Staff and Internship applicants.', 'Meningkatkan UX tim HR dengan alur penyaringan spesifik untuk membedakan pelamar posisi Staff dan Internship.')}</li>
                 </ul>
               </motion.div>
 
@@ -354,11 +359,11 @@ const About = () => {
                 </div>
                 <p className="text-accent fw-bold mb-3">PT JinomNetwork (Jinom.net CMS)</p>
                 <ul className="text-nb-dark small fw-500 mb-0">
-                  <li className="mb-2">Melakukan setup arsitektur back-end Laravel untuk CMS web Jinom.net.</li>
-                  <li className="mb-2">Membangun fitur inti CMS termasuk dashboard utama, manajemen pengguna (permissions), dan sistem antrean pesan (job queue & notify).</li>
-                  <li className="mb-2">Mengintegrasikan sistem otentikasi Single Sign-On (SSO) pada antarmuka login.</li>
-                  <li className="mb-2">Merancang web scraping untuk mengumpulkan ratusan data Point of Interest (POI) mitra/reseller dari Google Maps.</li>
-                  <li>Mengelola infrastruktur lokal, troubleshooting jaringan Docker, dan resolusi isu integrasi kode (merge conflict).</li>
+                  <li className="mb-2">{t('Bootstrapped the Laravel backend architecture for the Jinom.net web CMS.', 'Melakukan setup arsitektur back-end Laravel untuk CMS web Jinom.net.')}</li>
+                  <li className="mb-2">{t('Built core CMS capabilities including the main dashboard, permission management, and job queue notifications.', 'Membangun fitur inti CMS termasuk dashboard utama, manajemen pengguna (permissions), dan sistem antrean pesan (job queue & notify).')}</li>
+                  <li className="mb-2">{t('Integrated Single Sign-On (SSO) authentication across login workflows.', 'Mengintegrasikan sistem otentikasi Single Sign-On (SSO) pada antarmuka login.')}</li>
+                  <li className="mb-2">{t('Built web scraping pipelines collecting hundreds of partner/reseller Point of Interest (POI) records from Google Maps.', 'Merancang web scraping untuk mengumpulkan ratusan data Point of Interest (POI) mitra/reseller dari Google Maps.')}</li>
+                  <li>{t('Maintained local infrastructure, resolved Docker networking issues, and handled code integration conflict resolution.', 'Mengelola infrastruktur lokal, troubleshooting jaringan Docker, dan resolusi isu integrasi kode (merge conflict).')}</li>
                 </ul>
               </motion.div>
 

@@ -4,13 +4,16 @@ import App from './App.jsx'
 import './index.css'
 import { AudioProvider } from './context/AudioContext.jsx'
 import { ThemeProvider } from './context/ThemeContext.jsx'
+import { LanguageProvider } from './context/LanguageContext.jsx'
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <ThemeProvider>
-      <AudioProvider>
-        <App />
-      </AudioProvider>
+      <LanguageProvider>
+        <AudioProvider>
+          <App />
+        </AudioProvider>
+      </LanguageProvider>
     </ThemeProvider>
   </React.StrictMode>
 )

@@ -7,8 +7,10 @@ const MotionDiv = motion.div;
 const MotionButton = motion.button;
 const MotionSpan = motion.span;
 const NAV_EASE = [0.22, 1, 0.36, 1];
+const SHOW_THEME_TOGGLE = false;
 import { useAudio } from '../context/AudioContext';
 import { useTheme } from '../context/ThemeContext';
+import { useLanguage } from '../context/LanguageContext';
 
 const showcaseNavLinks = [
   { label: 'Home', to: '/home', hash: 'home', variant: 'showcase-cta' }
@@ -36,6 +38,7 @@ const Navbar = ({
   const [activeHashState, setActiveHashState] = useState(null);
   const { playClickSFX } = useAudio();
   const { isDark, toggleTheme } = useTheme();
+  const { lang, toggleLang, t } = useLanguage();
   const prefersReducedMotion = useReducedMotion();
   const location = useLocation();
 
@@ -212,8 +215,49 @@ const Navbar = ({
       }
     };
 
+  const getItemLabel = (item) => {
+    if (item.label === 'Portofolio') return t('Portfolio', 'Portofolio');
+    return item.label;
+  };
+
+  const renderLangToggle = (heightPx = 28) => (
+    <button
+      type="button"
+      onClick={() => {
+        playClickSFX();
+        toggleLang();
+      }}
+      aria-label={t('Switch language to Indonesian', 'Ganti bahasa ke Inggris')}
+      title={t('Switch to Indonesian (ID)', 'Ganti ke Bahasa Inggris (EN)')}
+      className="border-0 bg-transparent d-inline-flex align-items-center"
+      style={{
+        height: `${heightPx}px`,
+        padding: '0 6px',
+        cursor: 'pointer',
+        flexShrink: 0,
+        gap: '5px',
+        fontFamily: "'Space Grotesk', sans-serif",
+        fontSize: '0.78rem',
+        letterSpacing: '0.02em'
+      }}
+    >
+      <i
+        className="fas fa-globe"
+        style={{ fontSize: '0.76rem', color: inkMuted, opacity: 0.8 }}
+      />
+      <span style={{ fontWeight: lang === 'en' ? 700 : 500, color: lang === 'en' ? inkPrimary : inkMuted, opacity: lang === 'en' ? 1 : 0.5 }}>
+        EN
+      </span>
+      <span style={{ color: inkMuted, opacity: 0.35, fontWeight: 400 }}>/</span>
+      <span style={{ fontWeight: lang === 'id' ? 700 : 500, color: lang === 'id' ? inkPrimary : inkMuted, opacity: lang === 'id' ? 1 : 0.5 }}>
+        ID
+      </span>
+    </button>
+  );
+
   const renderDesktopNavItem = (item) => {
     const active = isActiveLink(item);
+    const label = getItemLabel(item);
     if (item.external) {
       return (
         <a
@@ -231,7 +275,7 @@ const Navbar = ({
             whiteSpace: 'nowrap'
           }}
         >
-          {item.label}
+          {label}
         </a>
       );
     }
@@ -257,7 +301,7 @@ const Navbar = ({
           whiteSpace: 'nowrap'
         }}
       >
-        {item.label}
+        {label}
       </Link>
     );
   };
@@ -385,7 +429,7 @@ const Navbar = ({
                 display: 'inline-block'
               }}
             />
-            <span>Available for projects</span>
+            <span>{t('Available for projects', 'Terbuka untuk proyek')}</span>
           </MotionDiv>
         </div>
 
@@ -447,28 +491,32 @@ const Navbar = ({
             </MotionDiv>
           </div>
 
-          <button
-            type="button"
-            onClick={handleThemeToggle}
-            aria-label={isDark ? 'Aktifkan Light Mode' : 'Aktifkan Dark Mode'}
-            title={isDark ? 'Light Mode' : 'Dark Mode'}
-            className="p-0 d-inline-flex align-items-center justify-content-center"
-            style={{
-              width: '28px',
-              height: '28px',
-              background: pillSurface,
-              color: inkPrimary,
-              border: `1.5px solid ${subtleBorder}`,
-              boxShadow: microShadow,
-              borderRadius: '7px',
-              fontSize: '0.8rem',
-              cursor: 'pointer',
-              flexShrink: 0,
-              transition: 'transform 0.15s ease, box-shadow 0.15s ease'
-            }}
-          >
-            <i className={`fas ${isDark ? 'fa-sun' : 'fa-moon'}`} />
-          </button>
+          {renderLangToggle(28)}
+
+          {SHOW_THEME_TOGGLE && (
+            <button
+              type="button"
+              onClick={handleThemeToggle}
+              aria-label={isDark ? 'Aktifkan Light Mode' : 'Aktifkan Dark Mode'}
+              title={isDark ? 'Light Mode' : 'Dark Mode'}
+              className="p-0 d-inline-flex align-items-center justify-content-center"
+              style={{
+                width: '28px',
+                height: '28px',
+                background: pillSurface,
+                color: inkPrimary,
+                border: `1.5px solid ${subtleBorder}`,
+                boxShadow: microShadow,
+                borderRadius: '7px',
+                fontSize: '0.8rem',
+                cursor: 'pointer',
+                flexShrink: 0,
+                transition: 'transform 0.15s ease, box-shadow 0.15s ease'
+              }}
+            >
+              <i className={`fas ${isDark ? 'fa-sun' : 'fa-moon'}`} />
+            </button>
+          )}
         </nav>
 
         {/* Mobile Right Controls (persistent dual-track directional slide) */}
@@ -526,28 +574,31 @@ const Navbar = ({
                     whiteSpace: 'nowrap'
                   }}
                 >
-                  {item.label}
+                  {getItemLabel(item)}
                 </Link>
               );
             })}
-            <button
-              type="button"
-              onClick={handleThemeToggle}
-              aria-label={isDark ? 'Aktifkan Light Mode' : 'Aktifkan Dark Mode'}
-              className="p-0 d-inline-flex align-items-center justify-content-center"
-              style={{
-                width: '28px',
-                height: '28px',
-                background: pillSurface,
-                color: inkPrimary,
-                border: `1.5px solid ${subtleBorder}`,
-                boxShadow: microShadow,
-                borderRadius: '6px',
-                fontSize: '0.82rem'
-              }}
-            >
-              <i className={`fas ${isDark ? 'fa-sun' : 'fa-moon'}`} />
-            </button>
+            {renderLangToggle(28)}
+            {SHOW_THEME_TOGGLE && (
+              <button
+                type="button"
+                onClick={handleThemeToggle}
+                aria-label={isDark ? 'Aktifkan Light Mode' : 'Aktifkan Dark Mode'}
+                className="p-0 d-inline-flex align-items-center justify-content-center"
+                style={{
+                  width: '28px',
+                  height: '28px',
+                  background: pillSurface,
+                  color: inkPrimary,
+                  border: `1.5px solid ${subtleBorder}`,
+                  boxShadow: microShadow,
+                  borderRadius: '6px',
+                  fontSize: '0.82rem'
+                }}
+              >
+                <i className={`fas ${isDark ? 'fa-sun' : 'fa-moon'}`} />
+              </button>
+            )}
           </MotionDiv>
 
           <MotionDiv
@@ -567,26 +618,29 @@ const Navbar = ({
               pointerEvents: !isShowcase ? 'auto' : 'none'
             }}
           >
-            <MotionButton
-              type="button"
-              onClick={handleThemeToggle}
-              whileTap={prefersReducedMotion ? undefined : { scale: 0.92, x: 1, y: 1 }}
-              aria-label={isDark ? 'Aktifkan Light Mode' : 'Aktifkan Dark Mode'}
-              className="p-0 d-inline-flex align-items-center justify-content-center"
-              style={{
-                width: '30px',
-                height: '30px',
-                background: pillSurface,
-                color: inkPrimary,
-                border: `1.5px solid ${subtleBorder}`,
-                boxShadow: microShadow,
-                borderRadius: '7px',
-                fontSize: '0.82rem',
-                cursor: 'pointer'
-              }}
-            >
-              <i className={`fas ${isDark ? 'fa-sun' : 'fa-moon'}`} />
-            </MotionButton>
+            {renderLangToggle(30)}
+            {SHOW_THEME_TOGGLE && (
+              <MotionButton
+                type="button"
+                onClick={handleThemeToggle}
+                whileTap={prefersReducedMotion ? undefined : { scale: 0.92, x: 1, y: 1 }}
+                aria-label={isDark ? 'Aktifkan Light Mode' : 'Aktifkan Dark Mode'}
+                className="p-0 d-inline-flex align-items-center justify-content-center"
+                style={{
+                  width: '30px',
+                  height: '30px',
+                  background: pillSurface,
+                  color: inkPrimary,
+                  border: `1.5px solid ${subtleBorder}`,
+                  boxShadow: microShadow,
+                  borderRadius: '7px',
+                  fontSize: '0.82rem',
+                  cursor: 'pointer'
+                }}
+              >
+                <i className={`fas ${isDark ? 'fa-sun' : 'fa-moon'}`} />
+              </MotionButton>
+            )}
 
             <MotionButton
               type="button"
@@ -833,7 +887,7 @@ const Navbar = ({
                   color: inkMuted
                 }}
               >
-                NAVIGATION
+                {t('NAVIGATION', 'NAVIGASI')}
               </span>
             </MotionDiv>
 
@@ -878,7 +932,7 @@ const Navbar = ({
                           >
                             {indexLabel}
                           </span>
-                          <span>{item.label}</span>
+                          <span>{getItemLabel(item)}</span>
                         </span>
                         <i className="fas fa-arrow-up-right-from-square small" />
                       </a>
@@ -927,7 +981,7 @@ const Navbar = ({
                         >
                           {indexLabel}
                         </span>
-                        <span>{item.label}</span>
+                        <span>{getItemLabel(item)}</span>
                       </span>
 
                       {active ? (
@@ -949,7 +1003,7 @@ const Navbar = ({
                               display: 'inline-block'
                             }}
                           />
-                          Active
+                          {t('Active', 'Aktif')}
                         </span>
                       ) : (
                         <i

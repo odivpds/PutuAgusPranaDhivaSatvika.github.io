@@ -3,18 +3,21 @@ import { useParams, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 
 const MotionDiv = motion.div;
-import { projectsData, getProjectBySlug } from '../data/projectsData';
+import { projectsData, getProjectBySlug, getLocalizedProject } from '../data/projectsData';
 import { useTheme } from '../context/ThemeContext';
 import { useAudio } from '../context/AudioContext';
+import { useLanguage } from '../context/LanguageContext';
 
 const ProjectDetail = ({ slugOverride }) => {
   const { slug: paramSlug } = useParams();
   const slug = slugOverride || paramSlug;
   const { isDark } = useTheme();
   const { playClickSFX } = useAudio();
+  const { lang, t } = useLanguage();
 
   const currentIndex = projectsData.findIndex((item) => item.slug === slug);
-  const project = currentIndex >= 0 ? projectsData[currentIndex] : getProjectBySlug(slug);
+  const rawProject = currentIndex >= 0 ? projectsData[currentIndex] : getProjectBySlug(slug);
+  const project = getLocalizedProject(rawProject, lang);
 
   if (!project) {
     return (
@@ -23,21 +26,31 @@ const ProjectDetail = ({ slugOverride }) => {
         style={{ minHeight: '80vh', paddingTop: '130px', backgroundColor: 'var(--nb-bg)' }}
       >
         <div className="container text-center">
-          <h1 className="display-5 fw-bold text-nb-dark mb-3">Project Tidak Ditemukan</h1>
+          <h1 className="display-5 fw-bold text-nb-dark mb-3">
+            {t('Project Not Found', 'Project Tidak Ditemukan')}
+          </h1>
           <p className="text-nb-muted mb-4">
-            Halaman detail project yang Anda cari tidak tersedia atau telah dipindahkan.
+            {t(
+              'The project detail page you are looking for is unavailable or has been moved.',
+              'Halaman detail project yang Anda cari tidak tersedia atau telah dipindahkan.'
+            )}
           </p>
           <Link to="/" className="btn btn-accent fw-bold" onClick={() => playClickSFX()}>
-            Kembali ke Showcase
+            {t('Back to Showcase', 'Kembali ke Showcase')}
           </Link>
         </div>
       </section>
     );
   }
 
-  const prevProject =
-    projectsData[(currentIndex - 1 + projectsData.length) % projectsData.length];
-  const nextProject = projectsData[(currentIndex + 1) % projectsData.length];
+  const prevProject = getLocalizedProject(
+    projectsData[(currentIndex - 1 + projectsData.length) % projectsData.length],
+    lang
+  );
+  const nextProject = getLocalizedProject(
+    projectsData[(currentIndex + 1) % projectsData.length],
+    lang
+  );
 
   const surfaceBg = isDark ? '#0e0e14' : '#ffffff';
   const borderHairline = isDark ? 'rgba(255,255,255,0.14)' : 'rgba(26,26,46,0.22)';
@@ -125,7 +138,8 @@ const ProjectDetail = ({ slugOverride }) => {
                 className="btn btn-accent fw-bold px-4 py-2 flex-shrink-0"
                 style={{ borderRadius: '8px' }}
               >
-                Kunjungi Website <i className="fas fa-arrow-up-right-from-square ms-2" />
+                {t('Visit Website', 'Kunjungi Website')}{' '}
+                <i className="fas fa-arrow-up-right-from-square ms-2" />
               </a>
             ) : (
               <span
@@ -139,7 +153,7 @@ const ProjectDetail = ({ slugOverride }) => {
                 }}
               >
                 <i className="fas fa-lock me-2 text-accent" />
-                Sistem Internal Institusi
+                {t('Internal Institutional System', 'Sistem Internal Institusi')}
               </span>
             )}
           </div>
@@ -181,7 +195,9 @@ const ProjectDetail = ({ slugOverride }) => {
                 borderRadius: '12px'
               }}
             >
-              <h2 className="h5 fw-bold text-nb-dark mb-3">Tentang Project</h2>
+              <h2 className="h5 fw-bold text-nb-dark mb-3">
+                {t('About the Project', 'Tentang Project')}
+              </h2>
               <p
                 className="text-nb-muted mb-4"
                 style={{ lineHeight: 1.75, fontSize: '0.98rem' }}
@@ -189,7 +205,9 @@ const ProjectDetail = ({ slugOverride }) => {
                 {project.fullDesc}
               </p>
 
-              <h3 className="h6 fw-bold text-nb-dark mb-3">Highlight & Fitur Utama</h3>
+              <h3 className="h6 fw-bold text-nb-dark mb-3">
+                {t('Key Highlights & Features', 'Highlight & Fitur Utama')}
+              </h3>
               <ul className="list-unstyled mb-0 d-flex flex-column gap-2">
                 {project.highlights.map((item) => (
                   <li
@@ -218,7 +236,9 @@ const ProjectDetail = ({ slugOverride }) => {
               }}
             >
               <div>
-                <h2 className="h5 fw-bold text-nb-dark mb-3">Teknologi yang Digunakan</h2>
+                <h2 className="h5 fw-bold text-nb-dark mb-3">
+                  {t('Tech Stack', 'Teknologi yang Digunakan')}
+                </h2>
                 <div className="d-flex flex-wrap gap-2 mb-4">
                   {project.techStack.map((tech) => (
                     <span
@@ -243,15 +263,15 @@ const ProjectDetail = ({ slugOverride }) => {
                   style={{ borderTop: `1px solid ${subtleBorder}` }}
                 >
                   <div className="d-flex justify-content-between py-1">
-                    <span className="text-nb-muted small">Kategori</span>
+                    <span className="text-nb-muted small">{t('Category', 'Kategori')}</span>
                     <span className="text-nb-dark small fw-semibold">{project.category}</span>
                   </div>
                   <div className="d-flex justify-content-between py-1">
-                    <span className="text-nb-muted small">Peran</span>
+                    <span className="text-nb-muted small">{t('Role', 'Peran')}</span>
                     <span className="text-nb-dark small fw-semibold">{project.role}</span>
                   </div>
                   <div className="d-flex justify-content-between py-1">
-                    <span className="text-nb-muted small">Tahun</span>
+                    <span className="text-nb-muted small">{t('Year', 'Tahun')}</span>
                     <span className="text-nb-dark small fw-semibold">{project.year}</span>
                   </div>
                 </div>
@@ -263,7 +283,8 @@ const ProjectDetail = ({ slugOverride }) => {
                 className="btn btn-outline-accent w-100 fw-bold"
                 style={{ borderRadius: '8px' }}
               >
-                Diskusi Project Serupa <i className="fas fa-paper-plane ms-2" />
+                {t('Discuss a Similar Project', 'Diskusi Project Serupa')}{' '}
+                <i className="fas fa-paper-plane ms-2" />
               </Link>
             </div>
           </div>
@@ -287,7 +308,7 @@ const ProjectDetail = ({ slugOverride }) => {
           >
             <div className="text-nb-muted small mb-1">
               <i className="fas fa-arrow-left me-2" />
-              Project Sebelumnya
+              {t('Previous Project', 'Project Sebelumnya')}
             </div>
             <div className="fw-bold text-nb-dark">{prevProject.title}</div>
           </Link>
@@ -304,7 +325,7 @@ const ProjectDetail = ({ slugOverride }) => {
             }}
           >
             <div className="text-nb-muted small mb-1">
-              Project Berikutnya
+              {t('Next Project', 'Project Berikutnya')}
               <i className="fas fa-arrow-right ms-2" />
             </div>
             <div className="fw-bold text-nb-dark">{nextProject.title}</div>

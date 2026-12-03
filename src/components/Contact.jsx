@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAudio } from '../context/AudioContext';
+import { useLanguage } from '../context/LanguageContext';
 
 const Contact = () => {
   const { playClickSFX } = useAudio();
+  const { t } = useLanguage();
   const [loading, setLoading] = useState(false);
   const [status, setStatus] = useState(null);
 
@@ -37,14 +39,17 @@ const Contact = () => {
       });
 
       if (res.ok) {
-        setStatus({ type: 'success', message: 'Pesan terkirim!' });
+        setStatus({ type: 'success', message: t('Message sent!', 'Pesan terkirim!') });
         form.reset();
       } else {
-        setStatus({ type: 'danger', message: 'Gagal mengirim. Verifikasi email dahulu.' });
+        setStatus({
+          type: 'danger',
+          message: t('Failed to send. Please verify email configuration first.', 'Gagal mengirim. Verifikasi email dahulu.')
+        });
       }
     } catch (error) {
       console.error(error);
-      alert('Terjadi kesalahan jaringan. Coba matikan Ad-blocker jika ada.');
+      alert(t('Network error occurred. Please check your connection or ad-blocker.', 'Terjadi kesalahan jaringan. Coba matikan Ad-blocker jika ada.'));
     } finally {
       setLoading(false);
     }
@@ -63,8 +68,13 @@ const Contact = () => {
         >
           <div className="row align-items-center">
             <div className="col-lg-5 mb-4 mb-lg-0">
-              <h2 className="text-nb-dark display-6 fw-bold">Mari Berkolaborasi</h2>
-              <p className="text-nb-muted fw-500">Punya ide proyek atau butuh bantuan pengembangan web? Saya siap membantu.</p>
+              <h2 className="text-nb-dark display-6 fw-bold">{t("Let's Collaborate", 'Mari Berkolaborasi')}</h2>
+              <p className="text-nb-muted fw-500">
+                {t(
+                  "Have a project idea or need help building a website? I'm ready to help.",
+                  'Punya ide proyek atau butuh bantuan pengembangan web? Saya siap membantu.'
+                )}
+              </p>
 
               <div className="mt-4">
                 <div className="d-flex align-items-center mb-3">
@@ -106,20 +116,20 @@ const Contact = () => {
 
                 <div className="row g-3">
                   <div className="col-md-6">
-                    <motion.input type="text" name="name" className="form-control" placeholder="Nama Anda" required whileFocus={{ scale: 1.01, x: -2, y: -2, boxShadow: '2.5px 2.5px 0px var(--nb-dark)' }} transition={{ type: 'spring', stiffness: 400 }} />
+                    <motion.input type="text" name="name" className="form-control" placeholder={t('Your Name', 'Nama Anda')} required whileFocus={{ scale: 1.01, x: -2, y: -2, boxShadow: '2.5px 2.5px 0px var(--nb-dark)' }} transition={{ type: 'spring', stiffness: 400 }} />
                   </div>
                   <div className="col-md-6">
-                    <motion.input type="email" name="email" className="form-control" placeholder="Email Anda" required whileFocus={{ scale: 1.01, x: -2, y: -2, boxShadow: '2.5px 2.5px 0px var(--nb-dark)' }} transition={{ type: 'spring', stiffness: 400 }} />
+                    <motion.input type="email" name="email" className="form-control" placeholder={t('Your Email', 'Email Anda')} required whileFocus={{ scale: 1.01, x: -2, y: -2, boxShadow: '2.5px 2.5px 0px var(--nb-dark)' }} transition={{ type: 'spring', stiffness: 400 }} />
                   </div>
                   <div className="col-12">
-                    <motion.textarea name="message" className="form-control" rows="4" placeholder="Pesan Anda" required whileFocus={{ scale: 1.01, x: -2, y: -2, boxShadow: '2.5px 2.5px 0px var(--nb-dark)' }} transition={{ type: 'spring', stiffness: 400 }}></motion.textarea>
+                    <motion.textarea name="message" className="form-control" rows="4" placeholder={t('Your Message', 'Pesan Anda')} required whileFocus={{ scale: 1.01, x: -2, y: -2, boxShadow: '2.5px 2.5px 0px var(--nb-dark)' }} transition={{ type: 'spring', stiffness: 400 }}></motion.textarea>
                   </div>
                   <div className="col-12 mt-4">
                     <motion.button type="submit" className="btn btn-accent w-100 fw-bold py-3 text-uppercase" disabled={loading} whileHover={{ x: 1, y: 1, boxShadow: '1px 1px 0px var(--nb-dark)' }} whileTap={{ scale: 0.99, x: 2, y: 2, boxShadow: '0px 0px 0px var(--nb-dark)' }}>
                       {loading ? (
                         <span className="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
                       ) : (
-                        <>Kirim Pesan <i className="fas fa-paper-plane ms-2"></i></>
+                        <>{t('Send Message', 'Kirim Pesan')} <i className="fas fa-paper-plane ms-2"></i></>
                       )}
                     </motion.button>
                   </div>

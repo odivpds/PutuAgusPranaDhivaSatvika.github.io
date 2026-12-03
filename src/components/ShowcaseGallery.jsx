@@ -23,6 +23,7 @@ const MotionSpan = motion.span;
 import { projectsData } from '../data/projectsData';
 import { useTheme } from '../context/ThemeContext';
 import { useAudio } from '../context/AudioContext';
+import { useLanguage } from '../context/LanguageContext';
 
 const SLOT_COUNT = 12;
 const CYLINDER_RADIUS = 5.2;
@@ -580,6 +581,7 @@ const ShowcaseGallery = ({
 }) => {
   const { isDark } = useTheme();
   const { playClickSFX } = useAudio();
+  const { t } = useLanguage();
   const navigate = useNavigate();
   const prefersReducedMotion = useReducedMotion();
 
@@ -1230,9 +1232,18 @@ const ShowcaseGallery = ({
               lineHeight: 1.5
             }}
           >
-            Building clean, scalable web products with Laravel, ReactJS, and NodeJS.
-            <br className="d-none d-sm-inline" /> Full-stack engineering &amp; digital craft
-            designed to stand out.
+            {t(
+              <>
+                Building clean, scalable web products with Laravel, ReactJS, and NodeJS.
+                <br className="d-none d-sm-inline" /> Full-stack engineering &amp; digital craft
+                designed to stand out.
+              </>,
+              <>
+                Membangun produk web yang bersih dan skalabel dengan Laravel, ReactJS, dan NodeJS.
+                <br className="d-none d-sm-inline" /> Rekayasa full-stack &amp; desain digital
+                yang menonjol.
+              </>
+            )}
           </p>
         </MotionDiv>
       </div>

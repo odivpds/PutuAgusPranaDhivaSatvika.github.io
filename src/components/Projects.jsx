@@ -5,8 +5,9 @@ const MotionA = motion.a;
 const MotionDiv = motion.div;
 import { useTheme } from '../context/ThemeContext';
 import { useAudio } from '../context/AudioContext';
+import { useLanguage } from '../context/LanguageContext';
 import ProjectsDoodles from './ProjectsDoodles';
-import { projectsData } from '../data/projectsData';
+import { projectsData, getLocalizedProject } from '../data/projectsData';
 
 const useViewportMode = () => {
   const getMode = () => {
@@ -62,11 +63,9 @@ const AbstractProjectCard = React.memo(({
     mass: 1.8
   });
 
-  const sideSign = index % 2 === 0 ? 1 : -1;
-  const mobileX = useTransform(mobileEntranceSpring, [0, 1], [sideSign * 84, 0]);
-  const mobileOpacity = useTransform(mobileEntranceSpring, [0, 0.3, 1], [0.08, 0.82, 1]);
-  const mobileRotate = useTransform(mobileEntranceSpring, [0, 1], [sideSign * 2.4, 0]);
-  const mobileScale = useTransform(mobileEntranceSpring, [0, 1], [0.92, 1]);
+  const mobileY = useTransform(mobileEntranceSpring, [0, 1], [68, 0]);
+  const mobileOpacity = useTransform(mobileEntranceSpring, [0, 0.25, 1], [0.05, 0.78, 1]);
+  const mobileScale = useTransform(mobileEntranceSpring, [0, 1], [0.95, 1]);
 
   // Derive parallax, tilt, and focus scale from single shared section scroll spring
   const activeParallaxRange =
@@ -235,9 +234,8 @@ const AbstractProjectCard = React.memo(({
       {isMobileAnimated ? (
         <MotionDiv
           style={{
-            x: mobileX,
+            y: mobileY,
             opacity: mobileOpacity,
-            rotate: mobileRotate,
             scale: mobileScale,
             willChange: 'transform, opacity'
           }}
@@ -256,6 +254,7 @@ AbstractProjectCard.displayName = 'AbstractProjectCard';
 const Projects = () => {
   const { isDark } = useTheme();
   const { playClickSFX } = useAudio();
+  const { lang } = useLanguage();
   const mode = useViewportMode();
   const prefersReducedMotion = useReducedMotion();
 
@@ -323,18 +322,21 @@ const Projects = () => {
       <div className="w-100 px-2 px-md-4 position-relative" style={{ zIndex: 2 }}>
         {/* Abstract Asymmetric Editorial Grid with Scroll Parallax */}
         <div style={gridStyle}>
-          {projectsData.map((project, index) => (
-            <AbstractProjectCard
-              key={project.title}
-              project={project}
-              index={index}
-              mode={mode}
-              sectionProgress={smoothProgress}
-              isDark={isDark}
-              playClickSFX={playClickSFX}
-              prefersReducedMotion={prefersReducedMotion}
-            />
-          ))}
+          {projectsData.map((rawProject, index) => {
+            const project = getLocalizedProject(rawProject, lang);
+            return (
+              <AbstractProjectCard
+                key={project.slug}
+                project={project}
+                index={index}
+                mode={mode}
+                sectionProgress={smoothProgress}
+                isDark={isDark}
+                playClickSFX={playClickSFX}
+                prefersReducedMotion={prefersReducedMotion}
+              />
+            );
+          })}
         </div>
       </div>
     </section>

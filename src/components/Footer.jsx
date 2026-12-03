@@ -1,9 +1,11 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { useAudio } from '../context/AudioContext';
+import { useLanguage } from '../context/LanguageContext';
 
 const Footer = () => {
   const { playClickSFX } = useAudio();
+  const { t } = useLanguage();
 
   return (
     <footer className="site-footer" style={{ borderTop: 'var(--nb-border)' }}>
@@ -12,8 +14,13 @@ const Footer = () => {
           {/* Brand Column */}
           <div className="col-lg-4 col-md-6">
             <div className="footer-brand">
-              <Link to="/" className="footer-logo text-nb-dark" onClick={() => playClickSFX()}><span className="text-accent">AGUS</span>PRANA<span className="footer-dot">.</span></Link>
-              <p className="footer-tagline text-nb-muted fw-500">Full Stack Web Developer berfokus pada solusi digital yang presisi, bersih, dan fungsional.</p>
+              <Link to="/" className="footer-logo text-nb-dark" onClick={() => playClickSFX()}><span className="text-accent">DHI</span>VA<span className="footer-dot">.</span></Link>
+              <p className="footer-tagline text-nb-muted fw-500">
+                {t(
+                  'Full Stack Web Developer focused on precise, clean, and functional digital solutions.',
+                  'Full Stack Web Developer berfokus pada solusi digital yang presisi, bersih, dan fungsional.'
+                )}
+              </p>
               <div className="footer-socials d-flex gap-2 mt-4">
                 <a href="https://github.com/odivpds" target="_blank" rel="noopener noreferrer" aria-label="GitHub" onClick={() => playClickSFX()}><i className="fab fa-github"></i></a>
                 <a href="https://wa.me/6282247250393" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" onClick={() => playClickSFX()}><i className="fab fa-whatsapp"></i></a>
@@ -25,7 +32,7 @@ const Footer = () => {
 
           {/* Quick Links */}
           <div className="col-lg-2 col-md-6 col-6">
-            <h6 className="footer-heading text-nb-dark">Navigasi</h6>
+            <h6 className="footer-heading text-nb-dark">{t('Navigation', 'Navigasi')}</h6>
             <ul className="footer-links">
               <li><Link to="/" onClick={() => playClickSFX()} className="text-nb-muted fw-bold">Showcase</Link></li>
               <li><Link to="/home" onClick={() => playClickSFX()} className="text-nb-muted fw-bold">Home</Link></li>
@@ -37,18 +44,18 @@ const Footer = () => {
 
           {/* Services */}
           <div className="col-lg-3 col-md-6 col-6">
-            <h6 className="footer-heading text-nb-dark">Layanan</h6>
+            <h6 className="footer-heading text-nb-dark">{t('Services', 'Layanan')}</h6>
             <ul className="footer-links">
               <li><Link to="/home#contact" onClick={() => playClickSFX()} className="text-nb-muted fw-bold">Landing Page</Link></li>
               <li><Link to="/home#contact" onClick={() => playClickSFX()} className="text-nb-muted fw-bold">Company Profile</Link></li>
-              <li><Link to="/home#contact" onClick={() => playClickSFX()} className="text-nb-muted fw-bold">Web Toko Online</Link></li>
-              <li><Link to="/home#contact" onClick={() => playClickSFX()} className="text-nb-muted fw-bold">Web Travel & Tour</Link></li>
+              <li><Link to="/home#contact" onClick={() => playClickSFX()} className="text-nb-muted fw-bold">{t('E-Commerce Website', 'Web Toko Online')}</Link></li>
+              <li><Link to="/home#contact" onClick={() => playClickSFX()} className="text-nb-muted fw-bold">{t('Travel & Tour Web', 'Web Travel & Tour')}</Link></li>
             </ul>
           </div>
 
           {/* Contact Info */}
           <div className="col-lg-3 col-md-6">
-            <h6 className="footer-heading text-nb-dark">Kontak</h6>
+            <h6 className="footer-heading text-nb-dark">{t('Contact', 'Kontak')}</h6>
             <ul className="footer-contact list-unstyled">
               <li className="mb-2">
                 <i className="fas fa-envelope me-2 text-accent"></i>
@@ -70,7 +77,7 @@ const Footer = () => {
         <div className="footer-bottom mt-5 pt-4 pb-4" style={{ borderTop: 'var(--nb-border)' }}>
           <div className="footer-bottom-inner d-flex justify-content-between align-items-center flex-wrap">
             <p className="footer-copyright mb-0 text-nb-dark fw-bold">&copy; 2025 Putu Agus Prana Dhiva Satvika. All Rights Reserved.</p>
-            <p className="footer-credit mb-0 mt-2 mt-md-0 text-nb-dark fw-bold">Thanks for Visiting . <span className="text-accent">AGUS</span>PRANA</p>
+            <p className="footer-credit mb-0 mt-2 mt-md-0 text-nb-dark fw-bold">Thanks for Visiting . <span className="text-accent">DHI</span>VA</p>
           </div>
         </div>
       </div>

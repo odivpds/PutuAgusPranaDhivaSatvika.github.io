@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import agusPranaImg from '../assets/AgusPrana.jpg';
+import { useLanguage } from '../context/LanguageContext';
 
 const Hero = () => {
+  const { t } = useLanguage();
   const { scrollY } = useScroll();
   const [isMobile, setIsMobile] = useState(false);
 
@@ -35,12 +37,18 @@ const Hero = () => {
               transition={{ type: "spring", stiffness: 250, damping: 18, delay: 0.1 }}
             >
               <h5 className="text-accent fw-bold mb-3 mt-5 mt-lg-0" style={{ letterSpacing: '1px' }}>DHIVA | FULL STACK WEB DEVELOPER</h5>
-              <h1 className="display-5 display-lg-3 text-nb-dark mb-4" style={{ fontWeight: 800, textTransform: 'uppercase', letterSpacing: '-2px' }}>Membangun Solusi Digital dengan Presisi.</h1>
-              <p className="lead text-nb-muted mb-5 px-2 px-lg-0" style={{ fontWeight: 500 }}>Membangun aplikasi web yang fungsional dengan kode yang bersih menggunakan Laravel, ReactJS, dan NodeJS.
+              <h1 className="display-5 display-lg-3 text-nb-dark mb-4" style={{ fontWeight: 800, textTransform: 'uppercase', letterSpacing: '-2px' }}>
+                {t('Building Digital Solutions with Precision.', 'Membangun Solusi Digital dengan Presisi.')}
+              </h1>
+              <p className="lead text-nb-muted mb-5 px-2 px-lg-0" style={{ fontWeight: 500 }}>
+                {t(
+                  'Crafting functional web applications with clean code using Laravel, ReactJS, and NodeJS.',
+                  'Membangun aplikasi web yang fungsional dengan kode yang bersih menggunakan Laravel, ReactJS, dan NodeJS.'
+                )}
               </p>
               <div className="d-flex gap-3 justify-content-center justify-content-lg-start flex-wrap">
-                <a href="#projects" className="btn btn-accent px-4 py-3 fw-bold w-sm-100">Lihat Project</a>
-                <a href="#contact" className="btn btn-outline-accent px-4 py-3 fw-bold w-sm-100" style={{ background: 'var(--nb-surface)' }}>Hubungi Saya</a>
+                <a href="#projects" className="btn btn-accent px-4 py-3 fw-bold w-sm-100">{t('View Projects', 'Lihat Project')}</a>
+                <a href="#contact" className="btn btn-outline-accent px-4 py-3 fw-bold w-sm-100" style={{ background: 'var(--nb-surface)' }}>{t('Contact Me', 'Hubungi Saya')}</a>
               </div>
             </motion.div>
           </motion.div>
