@@ -27,10 +27,11 @@ const Footer = () => {
           <div className="col-lg-2 col-md-6 col-6">
             <h6 className="footer-heading text-nb-dark">Navigasi</h6>
             <ul className="footer-links">
-              <li><Link to="/" onClick={() => playClickSFX()} className="text-nb-muted fw-bold">Home</Link></li>
-              <li><Link to="/#about" onClick={() => playClickSFX()} className="text-nb-muted fw-bold">About</Link></li>
-              <li><Link to="/#projects" onClick={() => playClickSFX()} className="text-nb-muted fw-bold">Projects</Link></li>
-              <li><Link to="/#contact" onClick={() => playClickSFX()} className="text-nb-muted fw-bold">Contact</Link></li>
+              <li><Link to="/" onClick={() => playClickSFX()} className="text-nb-muted fw-bold">Showcase</Link></li>
+              <li><Link to="/home" onClick={() => playClickSFX()} className="text-nb-muted fw-bold">Home</Link></li>
+              <li><Link to="/home#about" onClick={() => playClickSFX()} className="text-nb-muted fw-bold">About</Link></li>
+              <li><Link to="/home#projects" onClick={() => playClickSFX()} className="text-nb-muted fw-bold">Projects</Link></li>
+              <li><Link to="/home#contact" onClick={() => playClickSFX()} className="text-nb-muted fw-bold">Contact</Link></li>
             </ul>
           </div>
 
@@ -38,10 +39,10 @@ const Footer = () => {
           <div className="col-lg-3 col-md-6 col-6">
             <h6 className="footer-heading text-nb-dark">Layanan</h6>
             <ul className="footer-links">
-              <li><Link to="/business" onClick={() => playClickSFX()} className="text-nb-muted fw-bold">Landing Page</Link></li>
-              <li><Link to="/business" onClick={() => playClickSFX()} className="text-nb-muted fw-bold">Company Profile</Link></li>
-              <li><Link to="/business" onClick={() => playClickSFX()} className="text-nb-muted fw-bold">Web Toko Online</Link></li>
-              <li><Link to="/business" onClick={() => playClickSFX()} className="text-nb-muted fw-bold">Web Travel & Tour</Link></li>
+              <li><Link to="/home#contact" onClick={() => playClickSFX()} className="text-nb-muted fw-bold">Landing Page</Link></li>
+              <li><Link to="/home#contact" onClick={() => playClickSFX()} className="text-nb-muted fw-bold">Company Profile</Link></li>
+              <li><Link to="/home#contact" onClick={() => playClickSFX()} className="text-nb-muted fw-bold">Web Toko Online</Link></li>
+              <li><Link to="/home#contact" onClick={() => playClickSFX()} className="text-nb-muted fw-bold">Web Travel & Tour</Link></li>
             </ul>
           </div>
 

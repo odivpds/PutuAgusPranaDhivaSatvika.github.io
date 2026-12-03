@@ -10,11 +10,11 @@
   --nb-text: #1a1a2e;
   --nb-text-muted: #5a5a72;
 
-  --nb-border: 3px solid #1a1a2e;
-  --nb-border-sm: 2px solid #1a1a2e;
-  --nb-shadow: 4px 4px 0px #1a1a2e;
-  --nb-shadow-lg: 8px 8px 0px #1a1a2e;
-  --nb-shadow-hover: 2px 2px 0px #1a1a2e;
+  --nb-border: 1.5px solid #1a1a2e;
+  --nb-border-sm: 1px solid #1a1a2e;
+  --nb-shadow: 2px 2px 0px rgba(26, 26, 46, 0.85);
+  --nb-shadow-lg: 3px 3px 0px rgba(26, 26, 46, 0.85);
+  --nb-shadow-hover: 1px 1px 0px rgba(26, 26, 46, 0.85);
 
   --primary: var(--nb-bg);
   --secondary: var(--nb-surface);
@@ -41,11 +41,11 @@
   --nb-text: #e8e6e3;
   --nb-text-muted: #9a98a8;
 
-  --nb-border: 3px solid #444444;
-  --nb-border-sm: 2px solid #444444;
-  --nb-shadow: 4px 4px 0px #1a1a1a;
-  --nb-shadow-lg: 8px 8px 0px #1a1a1a;
-  --nb-shadow-hover: 2px 2px 0px #1a1a1a;
+  --nb-border: 1.5px solid #323244;
+  --nb-border-sm: 1px solid #323244;
+  --nb-shadow: 2px 2px 0px #181822;
+  --nb-shadow-lg: 3px 3px 0px #181822;
+  --nb-shadow-hover: 1px 1px 0px #181822;
 
   --primary: var(--nb-bg);
   --secondary: var(--nb-surface);
@@ -94,6 +94,28 @@ body,
 
 .border-accent {
   border-color: var(--accent) !important;
+}
+
+html,
+body,
+* {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar,
+*::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.curtain-sheet-freeze *,
+.curtain-sheet-freeze *::before,
+.curtain-sheet-freeze *::after {
+  animation-play-state: paused !important;
+  transition-duration: 0s !important;
 }
 
 body {
@@ -188,22 +210,19 @@ ul.text-nb-dark.small {
 .nav-item.active .nav-link {
   background-color: var(--nb-yellow);
   color: #1a1a2e !important;
-  border: 2px solid var(--nb-dark);
-  box-shadow: 3px 3px 0px var(--nb-border-color);
-  transform: translate(-2px, -2px);
+  border: 1.5px solid var(--nb-dark);
+  box-shadow: var(--nb-shadow-hover);
+  transform: translate(-1px, -1px);
 }
 
-/* Theme Toggle Button */
-#themeToggle {
-  color: var(--accent) !important;
-  font-size: 1.2rem;
-  transition: transform 0.3s ease;
-  border: none !important;
-  padding: 0.5rem 0.75rem !important;
+.editorial-nav-link {
+  transition: color 0.2s ease, opacity 0.2s ease;
 }
 
-#themeToggle:hover {
-  transform: rotate(20deg);
+.editorial-nav-link:hover,
+.editorial-nav-link:focus-visible {
+  color: var(--nb-dark) !important;
+  opacity: 1;
 }
 
 /* ===== HERO SECTION ===== */
@@ -446,8 +465,8 @@ ul.text-nb-dark.small {
   color: var(--nb-dark);
   transition: all 0.2s ease;
   padding: 12px;
-  border-radius: 4px;
-  box-shadow: 2px 2px 0px var(--nb-border-color);
+  border-radius: 6px;
+  box-shadow: none;
 }
 
 .form-control::placeholder {
@@ -457,8 +476,8 @@ ul.text-nb-dark.small {
 .form-control:focus {
   background: var(--nb-form-bg);
   border-color: var(--nb-dark);
-  box-shadow: 4px 4px 0px var(--nb-border-color);
-  transform: translate(-2px, -2px);
+  box-shadow: 2px 2px 0px var(--nb-border-color);
+  transform: translate(-1px, -1px);
   outline: none;
 }
 
@@ -487,8 +506,8 @@ ul.text-nb-dark.small {
 .btn-outline-accent:hover {
   border: var(--nb-border);
   color: var(--nb-dark);
-  transform: translate(2px, 2px);
-  box-shadow: 2px 2px 0px var(--nb-border-color);
+  transform: translate(1px, 1px);
+  box-shadow: var(--nb-shadow-hover);
 }
 
 /* ===== WHATSAPP FLOAT ===== */
@@ -516,8 +535,8 @@ ul.text-nb-dark.small {
 .whatsapp-float:hover {
   background-color: #20ba5a;
   color: #1a1a2e;
-  transform: translate(2px, 2px);
-  box-shadow: 4px 4px 0px #1a1a2e;
+  transform: translate(1px, 1px);
+  box-shadow: var(--nb-shadow-hover);
 }
 
 .whatsapp-float .tooltip-text {
@@ -606,7 +625,7 @@ ul.text-nb-dark.small {
   overflow: hidden;
   transition: all 0.2s ease;
   cursor: pointer;
-  box-shadow: 2px 2px 0px #1a1a2e;
+  box-shadow: var(--nb-shadow-hover);
 }
 
 .btn-entrance span {
@@ -680,8 +699,8 @@ ul.text-nb-dark.small {
 .btn-tab:hover {
   background: var(--nb-yellow);
   color: #1a1a2e;
-  transform: translate(2px, 2px);
-  box-shadow: 2px 2px 0px var(--nb-border-color);
+  transform: translate(1px, 1px);
+  box-shadow: var(--nb-shadow-hover);
 }
 
 .btn-accent {
@@ -702,8 +721,8 @@ ul.text-nb-dark.small {
   background: var(--nb-accent);
   border: var(--nb-border);
   color: #1a1a2e;
-  transform: translate(2px, 2px);
-  box-shadow: 2px 2px 0px var(--nb-border-color);
+  transform: translate(1px, 1px);
+  box-shadow: var(--nb-shadow-hover);
 }
 
 .btn-outline-light {
@@ -717,16 +736,16 @@ ul.text-nb-dark.small {
 .btn-outline-light:hover {
   background: var(--nb-dark);
   color: var(--nb-bg);
-  transform: translate(2px, 2px);
-  box-shadow: 2px 2px 0px var(--nb-border-color);
+  transform: translate(1px, 1px);
+  box-shadow: var(--nb-shadow-hover);
 }
 
 .btn-tab.active {
   background: var(--nb-secondary);
   color: #fff;
   border: var(--nb-border);
-  box-shadow: 2px 2px 0px var(--nb-border-color);
-  transform: translate(2px, 2px);
+  box-shadow: var(--nb-shadow-hover);
+  transform: translate(1px, 1px);
 }
 
 
@@ -774,9 +793,7 @@ ul.text-nb-dark.small {
   }
 }
 
-body.locked {
-  overflow: hidden;
-}
+/* Removed scroll-locking splash body styles */
 
 @keyframes loading-line {
   0% {
@@ -915,7 +932,7 @@ html {
 
   .navbar {
     background: var(--nb-navbar-bg);
-    border-bottom: 3px solid var(--nb-border-color);
+    border-bottom: 1.5px solid var(--nb-border-color);
     padding: 12px 0;
     transition: all 0.3s ease;
   }
@@ -1202,13 +1219,13 @@ ul.text-white {
   font-size: 1.2rem;
   text-decoration: none;
   transition: all 0.2s ease;
-  box-shadow: 2px 2px 0px var(--nb-border-color);
+  box-shadow: var(--nb-shadow-hover);
 }
 
 .footer-socials a:hover {
   background: var(--nb-pink);
   color: var(--nb-dark);
-  transform: translate(2px, 2px);
+  transform: translate(1px, 1px);
   box-shadow: none;
 }
 
@@ -1395,13 +1412,13 @@ ul.text-white {
   font-size: 1.2rem;
   text-decoration: none;
   transition: all 0.2s ease;
-  box-shadow: 2px 2px 0px var(--nb-border-color);
+  box-shadow: var(--nb-shadow-hover);
 }
 
 .footer-socials a:hover {
   background: var(--nb-pink);
   color: var(--nb-dark);
-  transform: translate(2px, 2px);
+  transform: translate(1px, 1px);
   box-shadow: none;
 }
 
@@ -1561,15 +1578,15 @@ ul.text-white {
 
 /* ===== SWEETALERT NEOBRUTALISM ===== */
 .nb-alert-popup {
-  border: 4px solid var(--nb-dark) !important;
-  border-radius: 8px !important;
-  box-shadow: 12px 12px 0px var(--nb-dark) !important;
+  border: 1.5px solid var(--nb-dark) !important;
+  border-radius: 10px !important;
+  box-shadow: 3px 3px 0px var(--nb-dark) !important;
   padding: 2rem !important;
 }
 
 .swal2-actions .btn-nb-primary {
-  border: 3px solid var(--nb-dark) !important;
-  box-shadow: 6px 6px 0px var(--nb-dark) !important;
+  border: 1.5px solid var(--nb-dark) !important;
+  box-shadow: 2px 2px 0px var(--nb-dark) !important;
   border-radius: 6px !important;
   font-weight: 800 !important;
   background-color: var(--nb-accent) !important;
@@ -1578,13 +1595,13 @@ ul.text-white {
 }
 
 .swal2-actions .btn-nb-primary:hover {
-  transform: translate(-2px, -2px) !important;
-  box-shadow: 8px 8px 0px var(--nb-dark) !important;
+  transform: translate(-1px, -1px) !important;
+  box-shadow: 3px 3px 0px var(--nb-dark) !important;
 }
 
 .swal2-actions .btn-nb-primary:active {
-  transform: translate(4px, 4px) !important;
-  box-shadow: 2px 2px 0px var(--nb-dark) !important;
+  transform: translate(1px, 1px) !important;
+  box-shadow: 1px 1px 0px var(--nb-dark) !important;
 }
 
 /* ===== KEBAB MENU (Three Dots) ===== */
@@ -1670,8 +1687,8 @@ ul.text-white {
   background: var(--nb-yellow);
   color: #1a1a2e;
   border-color: var(--nb-border-color);
-  box-shadow: 3px 3px 0px var(--nb-border-color);
-  transform: translate(-2px, -2px);
+  box-shadow: var(--nb-shadow-hover);
+  transform: translate(-1px, -1px);
 }
 
 .kebab-dropdown-item i {

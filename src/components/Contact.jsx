@@ -68,13 +68,13 @@ const Contact = () => {
 
               <div className="mt-4">
                 <div className="d-flex align-items-center mb-3">
-                  <motion.div whileHover={{ scale: 1.2, rotate: 15, y: -5, boxShadow: '4px 4px 0px var(--nb-dark)' }} className="icon-circle me-3" style={{ background: 'var(--nb-yellow)', width: '40px', height: '40px', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: '50%', border: 'var(--nb-border-sm)', cursor: 'pointer' }}>
+                  <motion.div whileHover={{ scale: 1.15, rotate: 10, y: -3, boxShadow: '2px 2px 0px var(--nb-dark)' }} className="icon-circle me-3" style={{ background: 'var(--nb-yellow)', width: '40px', height: '40px', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: '50%', border: 'var(--nb-border-sm)', cursor: 'pointer' }}>
                     <i className="fas fa-envelope text-dark"></i>
                   </motion.div>
                   <span className="text-nb-dark fw-bold">agusprana31@gmail.com</span>
                 </div>
                 <div className="d-flex align-items-center mb-3">
-                  <motion.div whileHover={{ scale: 1.2, rotate: -15, y: -5, boxShadow: '4px 4px 0px var(--nb-dark)' }} className="icon-circle me-3" style={{ background: 'var(--nb-cyan)', width: '40px', height: '40px', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: '50%', border: 'var(--nb-border-sm)', cursor: 'pointer' }}>
+                  <motion.div whileHover={{ scale: 1.15, rotate: -10, y: -3, boxShadow: '2px 2px 0px var(--nb-dark)' }} className="icon-circle me-3" style={{ background: 'var(--nb-cyan)', width: '40px', height: '40px', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: '50%', border: 'var(--nb-border-sm)', cursor: 'pointer' }}>
                     <i className="fab fa-github text-dark"></i>
                   </motion.div>
                   <span className="text-nb-dark fw-bold">odivpds</span>
@@ -91,7 +91,7 @@ const Contact = () => {
                     exit={{ opacity: 0, x: 200, scale: 0.5, rotate: 15 }}
                     transition={{ type: "spring", stiffness: 400, damping: 25 }}
                     className={`alert alert-${status.type} border-0 fw-bold`}
-                    style={{ border: 'var(--nb-border-sm)', boxShadow: '6px 6px 0px var(--nb-dark)' }}
+                    style={{ border: 'var(--nb-border-sm)', boxShadow: '2px 2px 0px var(--nb-dark)' }}
                   >
                     {status.message}
                   </motion.div>
@@ -106,16 +106,16 @@ const Contact = () => {
 
                 <div className="row g-3">
                   <div className="col-md-6">
-                    <motion.input type="text" name="name" className="form-control" placeholder="Nama Anda" required whileFocus={{ scale: 1.02, x: -5, y: -5, boxShadow: '6px 6px 0px var(--nb-dark)' }} transition={{ type: 'spring', stiffness: 400 }} />
+                    <motion.input type="text" name="name" className="form-control" placeholder="Nama Anda" required whileFocus={{ scale: 1.01, x: -2, y: -2, boxShadow: '2.5px 2.5px 0px var(--nb-dark)' }} transition={{ type: 'spring', stiffness: 400 }} />
                   </div>
                   <div className="col-md-6">
-                    <motion.input type="email" name="email" className="form-control" placeholder="Email Anda" required whileFocus={{ scale: 1.02, x: -5, y: -5, boxShadow: '6px 6px 0px var(--nb-dark)' }} transition={{ type: 'spring', stiffness: 400 }} />
+                    <motion.input type="email" name="email" className="form-control" placeholder="Email Anda" required whileFocus={{ scale: 1.01, x: -2, y: -2, boxShadow: '2.5px 2.5px 0px var(--nb-dark)' }} transition={{ type: 'spring', stiffness: 400 }} />
                   </div>
                   <div className="col-12">
-                    <motion.textarea name="message" className="form-control" rows="4" placeholder="Pesan Anda" required whileFocus={{ scale: 1.02, x: -5, y: -5, boxShadow: '6px 6px 0px var(--nb-dark)' }} transition={{ type: 'spring', stiffness: 400 }}></motion.textarea>
+                    <motion.textarea name="message" className="form-control" rows="4" placeholder="Pesan Anda" required whileFocus={{ scale: 1.01, x: -2, y: -2, boxShadow: '2.5px 2.5px 0px var(--nb-dark)' }} transition={{ type: 'spring', stiffness: 400 }}></motion.textarea>
                   </div>
                   <div className="col-12 mt-4">
-                    <motion.button type="submit" className="btn btn-accent w-100 fw-bold py-3 text-uppercase" disabled={loading} whileHover={{ x: 2, y: 2, boxShadow: '2px 2px 0px var(--nb-dark)' }} whileTap={{ scale: 0.98, x: 4, y: 4, boxShadow: '0px 0px 0px var(--nb-dark)' }}>
+                    <motion.button type="submit" className="btn btn-accent w-100 fw-bold py-3 text-uppercase" disabled={loading} whileHover={{ x: 1, y: 1, boxShadow: '1px 1px 0px var(--nb-dark)' }} whileTap={{ scale: 0.99, x: 2, y: 2, boxShadow: '0px 0px 0px var(--nb-dark)' }}>
                       {loading ? (
                         <span className="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
                       ) : (

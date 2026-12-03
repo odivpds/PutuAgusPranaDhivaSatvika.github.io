@@ -155,7 +155,7 @@ const About = () => {
               <motion.h4 variants={itemVariants} className="text-nb-dark mb-4 mt-5">Tools & Workflow</motion.h4>
               <motion.div variants={itemVariants} className="d-flex flex-wrap gap-2 mb-4">
                 {['Git & GitHub', 'Docker', 'Postman', 'Figma', 'Linux / Ubuntu', 'SQLite', 'Trello'].map(tool => (
-                  <span key={tool} className="badge text-nb-dark" style={{ background: 'var(--nb-surface)', border: 'var(--nb-border)', boxShadow: '2px 2px 0px var(--nb-border-color)', fontSize: '0.85rem', padding: '0.5rem 0.8rem' }}>
+                  <span key={tool} className="badge text-nb-dark" style={{ background: 'var(--nb-surface)', border: 'var(--nb-border-sm)', boxShadow: 'var(--nb-shadow-hover)', fontSize: '0.85rem', padding: '0.5rem 0.8rem' }}>
                     {tool}
                   </span>
                 ))}
@@ -163,7 +163,7 @@ const About = () => {
 
               <motion.h4 variants={itemVariants} className="text-nb-dark mb-4 mt-5 d-flex align-items-center">
                 Sertifikasi
-                <span className="badge text-dark ms-3" style={{ backgroundColor: '#FFD700', border: '1.5px solid dark', boxShadow: '4px 4px 0px #FF8C00', fontSize: '0.65rem', padding: '0.3rem 0.5rem', fontWeight: 'bold', letterSpacing: '0.5px' }}>
+                <span className="badge text-dark ms-3" style={{ backgroundColor: '#FFD700', border: '1px solid #1a1a2e', boxShadow: '1.5px 1.5px 0px #FF8C00', fontSize: '0.65rem', padding: '0.3rem 0.5rem', fontWeight: 'bold', letterSpacing: '0.5px' }}>
                   <i className="fa-solid fa-hand-pointer me-1"></i>KLIK UNTUK VERIFIKASI
                 </span>
               </motion.h4>
@@ -227,8 +227,8 @@ const About = () => {
                   download="Resume - Putu Agus Prana Dhiva Satvika.pdf"
                   className="btn-nb-primary d-inline-flex align-items-center gap-2 fw-bold"
                   style={{ padding: '0.8rem 1.5rem', textDecoration: 'none', border: 'var(--nb-border)', boxShadow: 'var(--nb-shadow)', backgroundColor: 'var(--nb-accent)', color: '#1a1a2e', borderRadius: '8px', display: 'inline-block' }}
-                  whileHover={{ scale: 1.05, rotate: -3, y: -5, boxShadow: '8px 8px 0px var(--nb-dark)' }}
-                  whileTap={{ scale: 0.95, rotate: 0, y: 0, boxShadow: '2px 2px 0px var(--nb-dark)' }}
+                  whileHover={{ scale: 1.03, rotate: -1.5, y: -3, boxShadow: '3px 3px 0px var(--nb-dark)' }}
+                  whileTap={{ scale: 0.97, rotate: 0, y: 0, boxShadow: '1px 1px 0px var(--nb-dark)' }}
                   onClick={() => {
                     confetti({
                       particleCount: 150,
@@ -260,7 +260,7 @@ const About = () => {
                 initial="hidden"
                 whileInView="visible"
                 viewport={{ once: true, margin: "-50px" }}
-                whileHover={{ scale: 1.05, rotate: 2, y: -10, boxShadow: '8px 8px 0px var(--nb-dark)' }}
+                whileHover={{ scale: 1.02, rotate: 1, y: -4, boxShadow: '3px 3px 0px var(--nb-dark)' }}
                 className="experience-card p-4 mb-4"
                 style={{ background: 'var(--nb-surface)', border: 'var(--nb-border)', boxShadow: 'var(--nb-shadow)', transition: 'box-shadow 0.2s', cursor: 'pointer' }}
               >
@@ -280,7 +280,7 @@ const About = () => {
                 initial="hidden"
                 whileInView="visible"
                 viewport={{ once: true, margin: "-50px" }}
-                whileHover={{ scale: 1.05, rotate: -2, y: -10, boxShadow: '8px 8px 0px var(--nb-dark)' }}
+                whileHover={{ scale: 1.02, rotate: -1, y: -4, boxShadow: '3px 3px 0px var(--nb-dark)' }}
                 className="experience-card p-4 mb-4"
                 style={{ background: 'var(--nb-surface)', border: 'var(--nb-border)', boxShadow: 'var(--nb-shadow)', transition: 'box-shadow 0.2s', cursor: 'pointer' }}
               >
@@ -298,7 +298,7 @@ const About = () => {
                 initial="hidden"
                 whileInView="visible"
                 viewport={{ once: true, margin: "-50px" }}
-                whileHover={{ scale: 1.05, rotate: -1, y: -10, boxShadow: '8px 8px 0px var(--nb-dark)' }}
+                whileHover={{ scale: 1.02, rotate: -0.5, y: -4, boxShadow: '3px 3px 0px var(--nb-dark)' }}
                 className="experience-card p-4 mb-4"
                 style={{ background: 'var(--nb-surface)', border: 'var(--nb-border)', boxShadow: 'var(--nb-shadow)', transition: 'box-shadow 0.2s', cursor: 'pointer' }}
               >
@@ -322,7 +322,7 @@ const About = () => {
                 initial="hidden"
                 whileInView="visible"
                 viewport={{ once: true, margin: "-50px" }}
-                whileHover={{ scale: 1.05, rotate: 1, y: -10, boxShadow: '8px 8px 0px var(--nb-dark)' }}
+                whileHover={{ scale: 1.02, rotate: 0.5, y: -4, boxShadow: '3px 3px 0px var(--nb-dark)' }}
                 className="experience-card p-4 mb-4"
                 style={{ background: 'var(--nb-surface)', border: 'var(--nb-border)', boxShadow: 'var(--nb-shadow)', transition: 'box-shadow 0.2s', cursor: 'pointer' }}
               >
@@ -344,7 +344,7 @@ const About = () => {
                 initial="hidden"
                 whileInView="visible"
                 viewport={{ once: true, margin: "-50px" }}
-                whileHover={{ scale: 1.05, rotate: -1, y: -10, boxShadow: '8px 8px 0px var(--nb-dark)' }}
+                whileHover={{ scale: 1.02, rotate: -0.5, y: -4, boxShadow: '3px 3px 0px var(--nb-dark)' }}
                 className="experience-card p-4 mb-4"
                 style={{ background: 'var(--nb-surface)', border: 'var(--nb-border)', boxShadow: 'var(--nb-shadow)', transition: 'box-shadow 0.2s', cursor: 'pointer' }}
               >
@@ -369,8 +369,8 @@ const About = () => {
                   download="Resume-PutuAgusPranaDhivaSatvika.pdf.pdf"
                   className="btn-nb-primary d-inline-flex align-items-center gap-2 fw-bold w-100 justify-content-center"
                   style={{ padding: '1rem', textDecoration: 'none', border: 'var(--nb-border)', boxShadow: 'var(--nb-shadow)', backgroundColor: 'var(--nb-accent)', color: '#1a1a2e', borderRadius: '8px' }}
-                  whileHover={{ scale: 1.02, y: -2, boxShadow: '6px 6px 0px var(--nb-dark)' }}
-                  whileTap={{ scale: 0.98, y: 2, boxShadow: '2px 2px 0px var(--nb-dark)' }}
+                  whileHover={{ scale: 1.01, y: -2, boxShadow: '3px 3px 0px var(--nb-dark)' }}
+                  whileTap={{ scale: 0.99, y: 1, boxShadow: '1px 1px 0px var(--nb-dark)' }}
                   onClick={() => {
                     confetti({
                       particleCount: 150,

@@ -1,59 +1,89 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+
+const MotionHeader = motion.header;
+const MotionDiv = motion.div;
+const MotionButton = motion.button;
+const MotionSpan = motion.span;
+const NAV_EASE = [0.22, 1, 0.36, 1];
 import { useAudio } from '../context/AudioContext';
 import { useTheme } from '../context/ThemeContext';
 
-const Navbar = () => {
+const showcaseNavLinks = [
+  { label: 'Home', to: '/home', hash: 'home', variant: 'showcase-cta' }
+];
+
+const fullNavLinks = [
+  { label: 'Showcase', to: '/', match: (path) => path === '/' || path.startsWith('/project/') },
+  { label: 'Home', to: '/home', hash: 'home' },
+  { label: 'Projects', to: '/home#projects', hash: 'projects' },
+  { label: 'About', to: '/home#about', hash: 'about' },
+  { label: 'Contact', to: '/home#contact', hash: 'contact' },
+  {
+    label: 'Portofolio',
+    href: 'https://drive.google.com/drive/folders/1Gyw3-Gotec8eDSgS2hvTS1I_m2DBsFZ5?usp=sharing',
+    external: true
+  }
+];
+
+const Navbar = ({
+  visible = true,
+  isCurtainTransition = false
+}) => {
   const [scrolled, setScrolled] = useState(false);
-  const [kebabOpen, setKebabOpen] = useState(false);
+  const [openMenuRouteKey, setOpenMenuRouteKey] = useState(null);
+  const [activeHashState, setActiveHashState] = useState(null);
   const { playClickSFX } = useAudio();
   const { isDark, toggleTheme } = useTheme();
+  const prefersReducedMotion = useReducedMotion();
   const location = useLocation();
-  const kebabRef = useRef(null);
+
+  const currentRouteKey = `${location.pathname}${location.hash}`;
+  const mobileOpen = openMenuRouteKey === currentRouteKey;
+  const setMobileOpen = (next) => {
+    setOpenMenuRouteKey((prev) => {
+      const currentlyOpen = prev === currentRouteKey;
+      const shouldOpen = typeof next === 'function' ? next(currentlyOpen) : next;
+      return shouldOpen ? currentRouteKey : null;
+    });
+  };
+
+  const isShowcase = location.pathname === '/';
+  const isHomeRoute = location.pathname === '/home';
 
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 50);
-    };
-    window.addEventListener('scroll', handleScroll);
+    const handleScroll = () => setScrolled(window.scrollY > 24);
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // Close kebab on click outside
   useEffect(() => {
-    const handleClickOutside = (e) => {
-      if (kebabRef.current && !kebabRef.current.contains(e.target)) {
-        setKebabOpen(false);
+    if (!mobileOpen) return undefined;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setOpenMenuRouteKey(null);
       }
     };
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [mobileOpen]);
 
-  const isHome = location.pathname === '/';
-
-  const closeNavbar = () => {
-    const navbarCollapse = document.getElementById('navbarNav');
-    if (navbarCollapse && navbarCollapse.classList.contains('show')) {
-      const toggler = document.querySelector('.navbar-toggler');
-      if (toggler) toggler.click();
-    }
-  };
-
-  const handleScrollTo = (e, id) => {
+  const handleNavClick = (e, item) => {
     playClickSFX();
-    closeNavbar();
-    if (isHome) {
+    setMobileOpen(false);
+
+    if (item.hash && isHomeRoute) {
       e.preventDefault();
-      const element = document.getElementById(id);
+      setActiveHashState({ routeKey: location.key, hash: `#${item.hash}` });
+      const element = document.getElementById(item.hash);
       if (element) {
-        const navbar = document.querySelector('.navbar');
-        const offset = navbar ? navbar.offsetHeight : 72;
         window.scrollTo({
-          top: element.offsetTop - offset - 10,
+          top: Math.max(0, element.offsetTop - 74),
           behavior: 'smooth'
         });
-        window.history.pushState(null, '', `#${id}`);
+        window.history.pushState(null, '', `/home#${item.hash}`);
       }
     }
   };
@@ -61,76 +91,891 @@ const Navbar = () => {
   const handleThemeToggle = () => {
     playClickSFX();
     toggleTheme();
-    setKebabOpen(false);
+  };
+
+  const inkPrimary = isDark ? '#f4f4f6' : '#1a1a2e';
+  const inkMuted = isDark ? '#9a98a8' : '#5a5a72';
+  const subtleBorder = isDark ? '#323244' : '#1a1a2e';
+  const microShadow = isDark ? '1px 1px 0px #000000' : '1px 1px 0px #1a1a2e';
+  const pillSurface = isDark ? '#14141c' : '#ffffff';
+  const activePillBg = isDark ? 'rgba(255, 107, 53, 0.16)' : '#fff3b0';
+
+  const headerBg = isShowcase
+    ? 'transparent'
+    : scrolled || mobileOpen
+      ? isDark
+        ? 'rgba(7, 7, 11, 0.9)'
+        : 'rgba(253, 250, 246, 0.92)'
+      : isDark
+        ? 'rgba(7, 7, 11, 0.75)'
+        : 'rgba(253, 250, 246, 0.8)';
+  const hairline = isDark ? 'rgba(255, 255, 255, 0.12)' : 'rgba(26, 26, 46, 0.16)';
+
+  const resolvedHomeHash =
+    activeHashState?.routeKey === location.key
+      ? activeHashState.hash
+      : location.hash || '#home';
+
+  const isActiveLink = (item) => {
+    if (item.external) return false;
+    if (item.match) return item.match(location.pathname);
+    if (item.hash && isHomeRoute) {
+      return resolvedHomeHash === `#${item.hash}`;
+    }
+    return false;
+  };
+
+  const headerTransitionDelay = prefersReducedMotion
+    ? '0s'
+    : isCurtainTransition
+      ? '0.24s'
+      : '0s';
+  const headerTransitionDuration = prefersReducedMotion ? '0s' : '0.58s';
+
+  const showcaseMenuTransition = prefersReducedMotion
+    ? { duration: 0 }
+    : isCurtainTransition
+      ? {
+        duration: isShowcase ? 0.56 : 0.36,
+        delay: isShowcase ? 0.36 : 0.16,
+        ease: NAV_EASE
+      }
+      : { duration: 0.28, delay: 0, ease: NAV_EASE };
+
+  const fullMenuTransition = prefersReducedMotion
+    ? { duration: 0 }
+    : isCurtainTransition
+      ? {
+        duration: isShowcase ? 0.44 : 0.56,
+        delay: isShowcase ? 0.22 : 0.26,
+        ease: NAV_EASE
+      }
+      : { duration: 0.28, delay: 0, ease: NAV_EASE };
+
+  const pillTransition = prefersReducedMotion
+    ? { duration: 0 }
+    : isCurtainTransition
+      ? {
+        duration: isShowcase ? 0.58 : 0.38,
+        delay: isShowcase ? 0.44 : 0.14,
+        ease: NAV_EASE
+      }
+      : { duration: 0.28, delay: 0, ease: NAV_EASE };
+
+  const mobileDrawerVariants = prefersReducedMotion
+    ? {
+      closed: { opacity: 0 },
+      open: { opacity: 1, transition: { duration: 0.01 } }
+    }
+    : {
+      closed: {
+        opacity: 0,
+        y: -16,
+        scale: 0.96,
+        transition: {
+          duration: 0.26,
+          ease: [0.4, 0, 1, 1],
+          staggerChildren: 0.018,
+          staggerDirection: -1
+        }
+      },
+      open: {
+        opacity: 1,
+        y: 0,
+        scale: 1,
+        transition: {
+          duration: 0.44,
+          ease: NAV_EASE,
+          delayChildren: 0.05,
+          staggerChildren: 0.036
+        }
+      }
+    };
+
+  const mobileItemVariants = prefersReducedMotion
+    ? {
+      closed: { opacity: 0 },
+      open: { opacity: 1, transition: { duration: 0.01 } }
+    }
+    : {
+      closed: {
+        opacity: 0,
+        y: -8,
+        x: 6,
+        transition: { duration: 0.18, ease: [0.4, 0, 1, 1] }
+      },
+      open: {
+        opacity: 1,
+        y: 0,
+        x: 0,
+        transition: { duration: 0.36, ease: NAV_EASE }
+      }
+    };
+
+  const renderDesktopNavItem = (item) => {
+    const active = isActiveLink(item);
+    if (item.external) {
+      return (
+        <a
+          key={item.label}
+          href={item.href}
+          target="_blank"
+          rel="noreferrer"
+          onClick={() => playClickSFX()}
+          className="editorial-nav-link text-decoration-none"
+          style={{
+            color: inkMuted,
+            fontWeight: 500,
+            fontSize: '0.84rem',
+            padding: '4px 8px',
+            whiteSpace: 'nowrap'
+          }}
+        >
+          {item.label}
+        </a>
+      );
+    }
+    const isShowcaseButton = item.variant === 'showcase-cta';
+    return (
+      <Link
+        key={item.label}
+        to={item.to}
+        onClick={(e) => handleNavClick(e, item)}
+        className="editorial-nav-link text-decoration-none"
+        style={{
+          color: active || isShowcaseButton ? inkPrimary : inkMuted,
+          fontWeight: active || isShowcaseButton ? 600 : 500,
+          fontSize: '0.84rem',
+          background: active ? activePillBg : isShowcaseButton ? pillSurface : 'transparent',
+          border:
+            active || isShowcaseButton
+              ? `1.5px solid ${subtleBorder}`
+              : '1.5px solid transparent',
+          boxShadow: active || isShowcaseButton ? microShadow : 'none',
+          borderRadius: '7px',
+          padding: isShowcaseButton ? '3px 12px' : '3px 10px',
+          whiteSpace: 'nowrap'
+        }}
+      >
+        {item.label}
+      </Link>
+    );
   };
 
   return (
-    <>
-      <nav className={`navbar navbar-expand-lg fixed-top ${scrolled ? 'nav-scrolled' : ''}`}>
-        <div className="container">
-          <Link className="navbar-brand fw-bold" to="/" onClick={() => { playClickSFX(); closeNavbar(); }}>
-            <span className="text-accent">AGUS</span>PRANA
-          </Link>
-          <button className="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-            <span className="navbar-toggler-icon"></span>
-          </button>
-          <div className="collapse navbar-collapse" id="navbarNav">
-            <ul className="navbar-nav ms-auto">
-              <li className="nav-item">
-                {isHome ? <a className="nav-link" href="#home" onClick={(e) => handleScrollTo(e, 'home')}>Home</a> : <Link className="nav-link" to="/#home" onClick={() => { playClickSFX(); closeNavbar(); }}>Home</Link>}
-              </li>
-              <li className="nav-item">
-                {isHome ? <a className="nav-link" href="#about" onClick={(e) => handleScrollTo(e, 'about')}>About</a> : <Link className="nav-link" to="/#about" onClick={() => { playClickSFX(); closeNavbar(); }}>About</Link>}
-              </li>
-              <li className="nav-item">
-                <Link className="nav-link" to="/business" onClick={() => { playClickSFX(); closeNavbar(); }}>Business</Link>
-              </li>
-              <li className="nav-item">
-                {isHome ? <a className="nav-link" href="#projects" onClick={(e) => handleScrollTo(e, 'projects')}>Projects</a> : <Link className="nav-link" to="/#projects" onClick={() => { playClickSFX(); closeNavbar(); }}>Projects</Link>}
-              </li>
-              <li className="nav-item">
-                {isHome ? <a className="nav-link" href="#contact" onClick={(e) => handleScrollTo(e, 'contact')}>Contact</a> : <Link className="nav-link" to="/#contact" onClick={() => { playClickSFX(); closeNavbar(); }}>Contact</Link>}
-              </li>
-              <li className="nav-item">
-                <a className="nav-link" href="https://drive.google.com/drive/folders/1Gyw3-Gotec8eDSgS2hvTS1I_m2DBsFZ5?usp=sharing" target="_blank" rel="noreferrer" onClick={() => { playClickSFX(); closeNavbar(); }}>Portofolio</a>
-              </li>
-              <li className="nav-item d-lg-none mt-2">
-                <button
-                  className="nav-link btn btn-link text-start w-100 fw-bold"
-                  onClick={(e) => { e.preventDefault(); handleThemeToggle(); closeNavbar(); }}
-                  style={{ textDecoration: 'none', border: 'none', background: 'none' }}
-                >
-                  <i className={`fas ${isDark ? 'fa-sun' : 'fa-moon'} me-2`}></i>
-                  {isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-                </button>
-              </li>
-            </ul>
-          </div>
+    <MotionHeader
+      initial={prefersReducedMotion ? false : { opacity: 0, y: -14 }}
+      animate={{
+        opacity: visible ? 1 : 0,
+        y: visible ? 0 : -14
+      }}
+      transition={{
+        duration: 0.7,
+        delay: visible && isShowcase ? 0.08 : 0,
+        ease: [0.22, 1, 0.36, 1]
+      }}
+      className="editorial-nav fixed-top"
+      style={{
+        backgroundColor: headerBg,
+        backdropFilter: isShowcase ? 'blur(0px)' : 'blur(12px)',
+        borderBottom: isShowcase ? '1px solid transparent' : `1px solid ${hairline}`,
+        transitionProperty: 'background-color, border-color, backdrop-filter',
+        transitionDuration: headerTransitionDuration,
+        transitionTimingFunction: 'cubic-bezier(0.22, 1, 0.36, 1)',
+        transitionDelay: headerTransitionDelay,
+        pointerEvents: visible ? 'auto' : 'none',
+        zIndex: 1030
+      }}
+    >
+      <div
+        className="w-100 px-3 px-md-5 d-flex align-items-center justify-content-between position-relative"
+        style={{
+          minHeight: '64px',
+          gap: '16px',
+          zIndex: 2
+        }}
+      >
+        {/* Left: Editorial Brand & Role */}
+        <Link
+          to="/"
+          onClick={() => {
+            playClickSFX();
+            setMobileOpen(false);
+          }}
+          className="text-decoration-none d-inline-flex align-items-center gap-2"
+          style={{ flexShrink: 0, whiteSpace: 'nowrap' }}
+        >
+          <span
+            aria-hidden="true"
+            style={{
+              width: '9px',
+              height: '9px',
+              borderRadius: '2px',
+              background: 'var(--nb-accent)',
+              border: `1.5px solid ${subtleBorder}`,
+              boxShadow: microShadow,
+              display: 'inline-block',
+              flexShrink: 0
+            }}
+          />
+          <span
+            style={{
+              color: inkPrimary,
+              fontFamily: "'Space Grotesk', sans-serif",
+              fontWeight: 700,
+              fontSize: '0.92rem',
+              letterSpacing: '-0.02em'
+            }}
+          >
+            DHIVA
+          </span>
+          <span
+            className="d-none d-sm-inline"
+            style={{
+              color: inkMuted,
+              fontWeight: 400,
+              fontSize: '0.84rem'
+            }}
+          >
+            Full Stack Developer
+          </span>
+        </Link>
 
-          {/* Kebab Menu (Three Dots) - Desktop Only */}
-          <div className="kebab-menu d-none d-lg-block" ref={kebabRef}>
-            <button
-              className="kebab-btn"
-              onClick={() => { playClickSFX(); setKebabOpen(!kebabOpen); }}
-              aria-label="Menu options"
-            >
-              <span className="kebab-dot"></span>
-              <span className="kebab-dot"></span>
-              <span className="kebab-dot"></span>
-            </button>
-
-            {kebabOpen && (
-              <div className="kebab-dropdown">
-                <button className="kebab-dropdown-item" onClick={handleThemeToggle}>
-                  <i className={`fas ${isDark ? 'fa-sun' : 'fa-moon'}`}></i>
-                  <span>{isDark ? 'Light Mode' : 'Dark Mode'}</span>
-                </button>
-              </div>
-            )}
-          </div>
+        {/* Center: Subtle Soft-Neobrutalist Status Pill (glides upward/downward synced with sheet) */}
+        <div
+          className="d-none d-lg-block"
+          aria-hidden={!isShowcase}
+          style={{
+            position: 'absolute',
+            left: '50%',
+            top: '50%',
+            transform: 'translate(-50%, -50%)',
+            pointerEvents: 'none'
+          }}
+        >
+          <MotionDiv
+            initial={false}
+            animate={
+              isShowcase
+                ? { opacity: 1, y: 0, scale: 1 }
+                : { opacity: 0, y: -12, scale: 0.95 }
+            }
+            transition={pillTransition}
+            className="d-inline-flex align-items-center gap-2 text-center"
+            style={{
+              background: pillSurface,
+              color: inkPrimary,
+              border: `1.5px solid ${subtleBorder}`,
+              boxShadow: microShadow,
+              borderRadius: '999px',
+              padding: '4px 13px',
+              fontSize: '0.78rem',
+              fontWeight: 600,
+              whiteSpace: 'nowrap'
+            }}
+          >
+            <span
+              aria-hidden="true"
+              style={{
+                width: '7px',
+                height: '7px',
+                borderRadius: '999px',
+                background: 'var(--nb-yellow)',
+                border: `1px solid ${subtleBorder}`,
+                display: 'inline-block'
+              }}
+            />
+            <span>Available for projects</span>
+          </MotionDiv>
         </div>
-      </nav>
-    </>
+
+        {/* Right: Desktop Nav Links (persistent dual-track directional slide) */}
+        <nav
+          aria-label="Navigasi utama"
+          className="d-none d-lg-flex align-items-center"
+          style={{ gap: '14px', flexShrink: 0 }}
+        >
+          <div
+            style={{
+              display: 'grid',
+              alignItems: 'center',
+              overflow: 'hidden',
+              padding: '4px 4px',
+              margin: '-4px 0'
+            }}
+          >
+            <MotionDiv
+              initial={false}
+              animate={
+                isShowcase
+                  ? { opacity: 1, x: 0 }
+                  : { opacity: 0, x: -22 }
+              }
+              transition={showcaseMenuTransition}
+              aria-hidden={!isShowcase}
+              inert={!isShowcase}
+              className="d-flex align-items-center"
+              style={{
+                gridArea: '1 / 1',
+                justifySelf: 'end',
+                gap: '14px',
+                pointerEvents: isShowcase ? 'auto' : 'none'
+              }}
+            >
+              {showcaseNavLinks.map(renderDesktopNavItem)}
+            </MotionDiv>
+
+            <MotionDiv
+              initial={false}
+              animate={
+                !isShowcase
+                  ? { opacity: 1, x: 0 }
+                  : { opacity: 0, x: 28 }
+              }
+              transition={fullMenuTransition}
+              aria-hidden={isShowcase}
+              inert={isShowcase}
+              className="d-flex align-items-center"
+              style={{
+                gridArea: '1 / 1',
+                justifySelf: 'end',
+                gap: '14px',
+                pointerEvents: !isShowcase ? 'auto' : 'none'
+              }}
+            >
+              {fullNavLinks.map(renderDesktopNavItem)}
+            </MotionDiv>
+          </div>
+
+          <button
+            type="button"
+            onClick={handleThemeToggle}
+            aria-label={isDark ? 'Aktifkan Light Mode' : 'Aktifkan Dark Mode'}
+            title={isDark ? 'Light Mode' : 'Dark Mode'}
+            className="p-0 d-inline-flex align-items-center justify-content-center"
+            style={{
+              width: '28px',
+              height: '28px',
+              background: pillSurface,
+              color: inkPrimary,
+              border: `1.5px solid ${subtleBorder}`,
+              boxShadow: microShadow,
+              borderRadius: '7px',
+              fontSize: '0.8rem',
+              cursor: 'pointer',
+              flexShrink: 0,
+              transition: 'transform 0.15s ease, box-shadow 0.15s ease'
+            }}
+          >
+            <i className={`fas ${isDark ? 'fa-sun' : 'fa-moon'}`} />
+          </button>
+        </nav>
+
+        {/* Mobile Right Controls (persistent dual-track directional slide) */}
+        <div
+          className="d-grid d-lg-none align-items-center"
+          style={{
+            overflow: 'hidden',
+            padding: '4px 4px',
+            margin: '-4px 0',
+            flexShrink: 0
+          }}
+        >
+          <MotionDiv
+            initial={false}
+            animate={
+              isShowcase
+                ? { opacity: 1, x: 0 }
+                : { opacity: 0, x: -18 }
+            }
+            transition={showcaseMenuTransition}
+            aria-hidden={!isShowcase}
+            inert={!isShowcase}
+            className="d-flex align-items-center gap-2"
+            style={{
+              gridArea: '1 / 1',
+              justifySelf: 'end',
+              pointerEvents: isShowcase ? 'auto' : 'none'
+            }}
+          >
+            {showcaseNavLinks.map((item) => {
+              const active = isActiveLink(item);
+              const isShowcaseButton = item.variant === 'showcase-cta';
+              return (
+                <Link
+                  key={item.label}
+                  to={item.to}
+                  onClick={(e) => handleNavClick(e, item)}
+                  className="editorial-nav-link text-decoration-none"
+                  style={{
+                    color: active || isShowcaseButton ? inkPrimary : inkMuted,
+                    fontWeight: active || isShowcaseButton ? 600 : 500,
+                    fontSize: '0.82rem',
+                    background: active
+                      ? activePillBg
+                      : isShowcaseButton
+                        ? pillSurface
+                        : 'transparent',
+                    border:
+                      active || isShowcaseButton
+                        ? `1.5px solid ${subtleBorder}`
+                        : '1.5px solid transparent',
+                    boxShadow: active || isShowcaseButton ? microShadow : 'none',
+                    borderRadius: '6px',
+                    padding: '3px 10px',
+                    whiteSpace: 'nowrap'
+                  }}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
+            <button
+              type="button"
+              onClick={handleThemeToggle}
+              aria-label={isDark ? 'Aktifkan Light Mode' : 'Aktifkan Dark Mode'}
+              className="p-0 d-inline-flex align-items-center justify-content-center"
+              style={{
+                width: '28px',
+                height: '28px',
+                background: pillSurface,
+                color: inkPrimary,
+                border: `1.5px solid ${subtleBorder}`,
+                boxShadow: microShadow,
+                borderRadius: '6px',
+                fontSize: '0.82rem'
+              }}
+            >
+              <i className={`fas ${isDark ? 'fa-sun' : 'fa-moon'}`} />
+            </button>
+          </MotionDiv>
+
+          <MotionDiv
+            initial={false}
+            animate={
+              !isShowcase
+                ? { opacity: 1, x: 0 }
+                : { opacity: 0, x: 18 }
+            }
+            transition={fullMenuTransition}
+            aria-hidden={isShowcase}
+            inert={isShowcase}
+            className="d-flex align-items-center gap-2"
+            style={{
+              gridArea: '1 / 1',
+              justifySelf: 'end',
+              pointerEvents: !isShowcase ? 'auto' : 'none'
+            }}
+          >
+            <MotionButton
+              type="button"
+              onClick={handleThemeToggle}
+              whileTap={prefersReducedMotion ? undefined : { scale: 0.92, x: 1, y: 1 }}
+              aria-label={isDark ? 'Aktifkan Light Mode' : 'Aktifkan Dark Mode'}
+              className="p-0 d-inline-flex align-items-center justify-content-center"
+              style={{
+                width: '30px',
+                height: '30px',
+                background: pillSurface,
+                color: inkPrimary,
+                border: `1.5px solid ${subtleBorder}`,
+                boxShadow: microShadow,
+                borderRadius: '7px',
+                fontSize: '0.82rem',
+                cursor: 'pointer'
+              }}
+            >
+              <i className={`fas ${isDark ? 'fa-sun' : 'fa-moon'}`} />
+            </MotionButton>
+
+            <MotionButton
+              type="button"
+              onClick={() => {
+                playClickSFX();
+                setMobileOpen((prev) => !prev);
+              }}
+              whileTap={prefersReducedMotion ? undefined : { scale: 0.95, x: 1, y: 1 }}
+              aria-expanded={mobileOpen}
+              aria-controls="mobile-nav-drawer"
+              aria-label={mobileOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi'}
+              className="d-inline-flex align-items-center gap-2"
+              style={{
+                height: '30px',
+                padding: '0 10px 0 11px',
+                background: mobileOpen ? activePillBg : pillSurface,
+                color: inkPrimary,
+                border: `1.5px solid ${subtleBorder}`,
+                boxShadow: microShadow,
+                borderRadius: '7px',
+                fontSize: '0.82rem',
+                fontWeight: 600,
+                whiteSpace: 'nowrap',
+                cursor: 'pointer',
+                transition: prefersReducedMotion
+                  ? 'none'
+                  : 'background-color 0.28s cubic-bezier(0.22, 1, 0.36, 1)'
+              }}
+            >
+              <span
+                style={{
+                  display: 'grid',
+                  alignItems: 'center',
+                  overflow: 'hidden',
+                  height: '18px',
+                  minWidth: '36px',
+                  textAlign: 'left'
+                }}
+              >
+                <MotionSpan
+                  initial={false}
+                  animate={
+                    mobileOpen
+                      ? { y: '-115%', opacity: 0 }
+                      : { y: '0%', opacity: 1 }
+                  }
+                  transition={
+                    prefersReducedMotion
+                      ? { duration: 0 }
+                      : { duration: 0.34, ease: NAV_EASE }
+                  }
+                  style={{ gridArea: '1 / 1', lineHeight: '18px' }}
+                >
+                  Menu
+                </MotionSpan>
+                <MotionSpan
+                  initial={false}
+                  animate={
+                    mobileOpen
+                      ? { y: '0%', opacity: 1 }
+                      : { y: '115%', opacity: 0 }
+                  }
+                  transition={
+                    prefersReducedMotion
+                      ? { duration: 0 }
+                      : { duration: 0.34, ease: NAV_EASE }
+                  }
+                  style={{ gridArea: '1 / 1', lineHeight: '18px' }}
+                >
+                  Close
+                </MotionSpan>
+              </span>
+
+              <span
+                aria-hidden="true"
+                style={{
+                  position: 'relative',
+                  width: '15px',
+                  height: '12px',
+                  display: 'inline-block',
+                  flexShrink: 0
+                }}
+              >
+                <MotionSpan
+                  initial={false}
+                  animate={
+                    mobileOpen
+                      ? { y: 5, rotate: 45 }
+                      : { y: 0, rotate: 0 }
+                  }
+                  transition={
+                    prefersReducedMotion
+                      ? { duration: 0 }
+                      : {
+                        duration: 0.38,
+                        delay: mobileOpen ? 0.04 : 0,
+                        ease: NAV_EASE
+                      }
+                  }
+                  style={{
+                    position: 'absolute',
+                    top: 0,
+                    right: 0,
+                    width: '15px',
+                    height: '1.8px',
+                    borderRadius: '999px',
+                    backgroundColor: 'currentColor',
+                    transformOrigin: 'center'
+                  }}
+                />
+                <MotionSpan
+                  initial={false}
+                  animate={
+                    mobileOpen
+                      ? { opacity: 0, x: 6, scaleX: 0.2 }
+                      : { opacity: 1, x: 0, scaleX: 1 }
+                  }
+                  transition={
+                    prefersReducedMotion
+                      ? { duration: 0 }
+                      : {
+                        duration: mobileOpen ? 0.22 : 0.3,
+                        delay: mobileOpen ? 0 : 0.08,
+                        ease: NAV_EASE
+                      }
+                  }
+                  style={{
+                    position: 'absolute',
+                    top: '5px',
+                    right: 0,
+                    width: '10px',
+                    height: '1.8px',
+                    borderRadius: '999px',
+                    backgroundColor: 'currentColor',
+                    transformOrigin: 'right center'
+                  }}
+                />
+                <MotionSpan
+                  initial={false}
+                  animate={
+                    mobileOpen
+                      ? { y: -5, rotate: -45 }
+                      : { y: 0, rotate: 0 }
+                  }
+                  transition={
+                    prefersReducedMotion
+                      ? { duration: 0 }
+                      : {
+                        duration: 0.38,
+                        delay: mobileOpen ? 0.04 : 0,
+                        ease: NAV_EASE
+                      }
+                  }
+                  style={{
+                    position: 'absolute',
+                    top: '10px',
+                    right: 0,
+                    width: '15px',
+                    height: '1.8px',
+                    borderRadius: '999px',
+                    backgroundColor: 'currentColor',
+                    transformOrigin: 'center'
+                  }}
+                />
+              </span>
+            </MotionButton>
+          </MotionDiv>
+        </div>
+      </div>
+
+      {/* Mobile Editorial Neo-Brutalist Backdrop & Floating Drawer */}
+      <AnimatePresence>
+        {!isShowcase && mobileOpen && (
+          <MotionDiv
+            key="mobile-nav-scrim"
+            aria-hidden="true"
+            className="d-lg-none"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={
+              prefersReducedMotion
+                ? { duration: 0 }
+                : { duration: 0.32, ease: NAV_EASE }
+            }
+            onClick={() => {
+              playClickSFX();
+              setMobileOpen(false);
+            }}
+            style={{
+              position: 'absolute',
+              top: '100%',
+              left: 0,
+              right: 0,
+              height: '100dvh',
+              backgroundColor: isDark
+                ? 'rgba(4, 4, 8, 0.56)'
+                : 'rgba(26, 26, 46, 0.26)',
+              zIndex: 0
+            }}
+          />
+        )}
+
+        {!isShowcase && mobileOpen && (
+          <MotionDiv
+            key="mobile-nav-drawer"
+            id="mobile-nav-drawer"
+            role="dialog"
+            aria-label="Menu navigasi mobile"
+            className="d-lg-none"
+            variants={mobileDrawerVariants}
+            initial="closed"
+            animate="open"
+            exit="closed"
+            style={{
+              position: 'absolute',
+              top: 'calc(100% + 10px)',
+              left: '12px',
+              right: '12px',
+              maxHeight: 'calc(100dvh - 88px)',
+              overflowY: 'auto',
+              backgroundColor: isDark
+                ? 'rgba(13, 13, 20, 0.98)'
+                : 'rgba(253, 250, 246, 0.98)',
+              border: `1.5px solid ${subtleBorder}`,
+              boxShadow: isDark ? '2.5px 2.5px 0px #000000' : '2.5px 2.5px 0px #1a1a2e',
+              borderRadius: '14px',
+              padding: '12px 14px 14px',
+              transformOrigin: 'top right',
+              zIndex: 1
+            }}
+          >
+            {/* Drawer Meta Header Strip */}
+            <MotionDiv
+              variants={mobileItemVariants}
+              className="d-flex align-items-center justify-content-between pb-2 mb-2"
+              style={{ borderBottom: `1px solid ${hairline}` }}
+            >
+              <span
+                style={{
+                  fontSize: '0.68rem',
+                  fontWeight: 700,
+                  letterSpacing: '0.1em',
+                  color: inkMuted
+                }}
+              >
+                NAVIGATION
+              </span>
+            </MotionDiv>
+
+            <div className="d-flex flex-column gap-1">
+              {fullNavLinks.map((item, idx) => {
+                const indexLabel = String(idx + 1).padStart(2, '0');
+
+                if (item.external) {
+                  return (
+                    <MotionDiv
+                      key={item.label}
+                      variants={mobileItemVariants}
+                      whileTap={prefersReducedMotion ? undefined : { scale: 0.985, x: 3 }}
+                    >
+                      <a
+                        href={item.href}
+                        target="_blank"
+                        rel="noreferrer"
+                        onClick={() => {
+                          playClickSFX();
+                          setMobileOpen(false);
+                        }}
+                        className="text-decoration-none d-flex align-items-center justify-content-between"
+                        style={{
+                          color: inkMuted,
+                          fontSize: '0.96rem',
+                          fontWeight: 500,
+                          padding: '10px 10px',
+                          borderRadius: '9px'
+                        }}
+                      >
+                        <span className="d-inline-flex align-items-center gap-3">
+                          <span
+                            style={{
+                              fontSize: '0.68rem',
+                              fontWeight: 700,
+                              fontVariantNumeric: 'tabular-nums',
+                              color: inkMuted,
+                              opacity: 0.72,
+                              minWidth: '18px'
+                            }}
+                          >
+                            {indexLabel}
+                          </span>
+                          <span>{item.label}</span>
+                        </span>
+                        <i className="fas fa-arrow-up-right-from-square small" />
+                      </a>
+                    </MotionDiv>
+                  );
+                }
+
+                const active = isActiveLink(item);
+                const nextItem = fullNavLinks[idx + 1];
+                const nextActive = nextItem ? isActiveLink(nextItem) : false;
+                const showDivider = !active && !nextActive && idx < fullNavLinks.length - 1;
+
+                return (
+                  <MotionDiv
+                    key={item.label}
+                    variants={mobileItemVariants}
+                    whileTap={prefersReducedMotion ? undefined : { scale: 0.985, x: 3 }}
+                  >
+                    <Link
+                      to={item.to}
+                      onClick={(e) => handleNavClick(e, item)}
+                      className="text-decoration-none d-flex align-items-center justify-content-between"
+                      style={{
+                        color: active ? inkPrimary : inkMuted,
+                        fontWeight: active ? 700 : 500,
+                        fontSize: '0.98rem',
+                        background: active ? activePillBg : 'transparent',
+                        border: active
+                          ? `1.5px solid ${subtleBorder}`
+                          : '1.5px solid transparent',
+                        boxShadow: active ? microShadow : 'none',
+                        borderRadius: '9px',
+                        padding: '10px 10px'
+                      }}
+                    >
+                      <span className="d-inline-flex align-items-center gap-3">
+                        <span
+                          style={{
+                            fontSize: '0.68rem',
+                            fontWeight: 700,
+                            fontVariantNumeric: 'tabular-nums',
+                            color: active ? inkPrimary : inkMuted,
+                            opacity: active ? 0.95 : 0.72,
+                            minWidth: '18px'
+                          }}
+                        >
+                          {indexLabel}
+                        </span>
+                        <span>{item.label}</span>
+                      </span>
+
+                      {active ? (
+                        <span
+                          className="d-inline-flex align-items-center gap-1"
+                          style={{
+                            fontSize: '0.7rem',
+                            color: 'var(--nb-accent)',
+                            fontWeight: 700
+                          }}
+                        >
+                          <span
+                            aria-hidden="true"
+                            style={{
+                              width: '6px',
+                              height: '6px',
+                              borderRadius: '999px',
+                              background: 'var(--nb-accent)',
+                              display: 'inline-block'
+                            }}
+                          />
+                          Active
+                        </span>
+                      ) : (
+                        <i
+                          className="fas fa-arrow-right"
+                          style={{ fontSize: '0.72rem', opacity: 0.48 }}
+                        />
+                      )}
+                    </Link>
+                    {showDivider && (
+                      <div
+                        aria-hidden="true"
+                        style={{
+                          height: '1px',
+                          backgroundColor: hairline,
+                          margin: '2px 10px 0'
+                        }}
+                      />
+                    )}
+                  </MotionDiv>
+                );
+              })}
+            </div>
+          </MotionDiv>
+        )}
+      </AnimatePresence>
+    </MotionHeader>
   );
 };
 

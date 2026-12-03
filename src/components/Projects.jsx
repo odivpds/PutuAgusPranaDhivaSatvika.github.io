@@ -1,83 +1,12 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, useScroll, useTransform, useSpring, useReducedMotion } from 'framer-motion';
+
+const MotionA = motion.a;
+const MotionDiv = motion.div;
 import { useTheme } from '../context/ThemeContext';
 import { useAudio } from '../context/AudioContext';
 import ProjectsDoodles from './ProjectsDoodles';
-import imgProjectSim from '../assets/project-sim.png';
-import imgLatsu from '../assets/latsu.png';
-import imgDivgym from '../assets/divgym.png';
-import imgLesstresso from '../assets/lesstresso.png';
-import imgSkyvoya from '../assets/skyvoya.png';
-import imgBarber from '../assets/barber.jpg';
-
-const projectsData = [
-  {
-    title: "Sistem Monitoring Indikator Kinerja",
-    image: imgProjectSim,
-    techStack: ["PHP", "Laravel", "JavaScript", "MySQL"],
-    link: null,
-    desktopGridColumn: "1 / span 7",
-    desktopMarginTop: "0px",
-    parallaxRange: [28, -28],
-    tiltRange: [-1.2, 0, 0.9],
-    focusCenter: 0.28
-  },
-  {
-    title: "Latsu Cafe Canggu",
-    image: imgLatsu,
-    techStack: ["HTML5", "Tailwind CSS", "JavaScript", "Font Awesome"],
-    link: "https://odivpds.github.io/LatsuCafe/",
-    desktopGridColumn: "8 / span 5",
-    desktopMarginTop: "76px",
-    parallaxRange: [80, -70],
-    tiltRange: [1.4, 0, -1.0],
-    focusCenter: 0.30
-  },
-  {
-    title: "DivGym Fitness Center",
-    image: imgDivgym,
-    techStack: ["HTML5", "Tailwind CSS", "JavaScript", "Font Awesome"],
-    link: "https://odivpds.github.io/DivGym/",
-    desktopGridColumn: "2 / span 5",
-    desktopMarginTop: "0px",
-    parallaxRange: [45, -45],
-    tiltRange: [-1.3, 0, 1.1],
-    focusCenter: 0.50
-  },
-  {
-    title: "Lesstresso",
-    image: imgLesstresso,
-    techStack: ["HTML5", "Tailwind CSS", "JavaScript", "Font Awesome"],
-    link: "https://odivpds.github.io/Lesstresso/",
-    desktopGridColumn: "7 / span 6",
-    desktopMarginTop: "60px",
-    parallaxRange: [90, -75],
-    tiltRange: [1.2, 0, -1.1],
-    focusCenter: 0.52
-  },
-  {
-    title: "Barbershop Premium",
-    image: imgBarber,
-    techStack: ["HTML5", "Tailwind CSS", "JavaScript", "i18n"],
-    link: "https://barber.odivpds.my.id",
-    desktopGridColumn: "1 / span 7",
-    desktopMarginTop: "8px",
-    parallaxRange: [28, -32],
-    tiltRange: [-1.0, 0, 0.9],
-    focusCenter: 0.72
-  },
-  {
-    title: "SkyVoya Travel Agency",
-    image: imgSkyvoya,
-    techStack: ["HTML5", "Tailwind CSS", "JavaScript", "Font Awesome"],
-    link: "https://odivpds.github.io/SkyVoyaTravel/",
-    desktopGridColumn: "8 / span 5",
-    desktopMarginTop: "80px",
-    parallaxRange: [80, -70],
-    tiltRange: [1.4, 0, -0.9],
-    focusCenter: 0.75
-  }
-];
+import { projectsData } from '../data/projectsData';
 
 const useViewportMode = () => {
   const getMode = () => {
@@ -170,8 +99,8 @@ const AbstractProjectCard = React.memo(({
   );
 
   const borderColor = isDark ? '#2c2c3a' : '#1a1a2e';
-  const restingShadow = isDark ? '4px 4px 0px #1a1a26' : '4px 4px 0px #1a1a2e';
-  const hoverShadow = isDark ? '6px 6px 0px var(--nb-accent)' : '6px 6px 0px #1a1a2e';
+  const restingShadow = isDark ? '2px 2px 0px #1a1a26' : '2px 2px 0px #1a1a2e';
+  const hoverShadow = isDark ? '3px 3px 0px var(--nb-accent)' : '3px 3px 0px #1a1a2e';
 
   const wrapperStyle =
     mode === 'desktop'
@@ -197,6 +126,7 @@ const AbstractProjectCard = React.memo(({
       <img
         src={image}
         alt={title}
+        loading="lazy"
         decoding="async"
         style={{
           width: '100%',
@@ -229,7 +159,7 @@ const AbstractProjectCard = React.memo(({
               background: isDark ? 'rgba(14, 14, 19, 0.9)' : 'rgba(255, 255, 255, 0.94)',
               color: isDark ? '#f4f4f6' : '#1a1a2e',
               border: `1px solid ${isDark ? '#3c3c4e' : '#1a1a2e'}`,
-              boxShadow: isDark ? '1.5px 1.5px 0px var(--nb-accent)' : '1.5px 1.5px 0px #1a1a2e',
+              boxShadow: 'none',
               borderRadius: '4px',
               padding: '2px 7px',
               fontSize: '0.68rem',
@@ -270,7 +200,7 @@ const AbstractProjectCard = React.memo(({
   };
 
   const cardElement = link ? (
-    <motion.a
+    <MotionA
       href={link}
       target="_blank"
       rel="noopener noreferrer"
@@ -279,20 +209,20 @@ const AbstractProjectCard = React.memo(({
       {...cardMotionProps}
     >
       {innerContent}
-    </motion.a>
+    </MotionA>
   ) : (
-    <motion.div
+    <MotionDiv
       tabIndex={0}
       aria-label={title}
       onClick={() => playClickSFX()}
       {...cardMotionProps}
     >
       {innerContent}
-    </motion.div>
+    </MotionDiv>
   );
 
   return (
-    <motion.div
+    <MotionDiv
       ref={cardRef}
       style={{
         ...wrapperStyle,
@@ -303,7 +233,7 @@ const AbstractProjectCard = React.memo(({
       }}
     >
       {isMobileAnimated ? (
-        <motion.div
+        <MotionDiv
           style={{
             x: mobileX,
             opacity: mobileOpacity,
@@ -313,11 +243,11 @@ const AbstractProjectCard = React.memo(({
           }}
         >
           {cardElement}
-        </motion.div>
+        </MotionDiv>
       ) : (
         cardElement
       )}
-    </motion.div>
+    </MotionDiv>
   );
 });
 

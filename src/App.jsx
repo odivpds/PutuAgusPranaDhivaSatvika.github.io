@@ -1,281 +1,620 @@
-import React, { useEffect, useState } from 'react';
-import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { BrowserRouter as Router, Navigate, useLocation } from 'react-router-dom';
+import { animate, motion, useMotionValue, useReducedMotion, useTransform } from 'framer-motion';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
+import ShowcaseGallery from './components/ShowcaseGallery';
 import Home from './pages/Home';
-import Business from './pages/Business';
+import ProjectDetail from './pages/ProjectDetail';
 import { useAudio } from './context/AudioContext';
 import { useTheme } from './context/ThemeContext';
 import useWeightedScroll from './hooks/useWeightedScroll';
-import LottieModule from 'lottie-react';
-const Lottie = LottieModule.default || LottieModule;
 
-import computerAnimation from './context/computer.json';
-import starAnimation from './context/star.json';
-import swooshSfx from './assets/universfield-swoosh-010-352856.mp3';
+let hasCompletedOpeningIntro = false;
 
-const ScrollToTop = () => {
+const MotionDiv = motion.div;
+
+const FORWARD_EASE = [0.25, 1, 0.35, 1];
+const RETURN_EASE = [0.32, 0.72, 0, 1];
+
+const VERTICAL_COVER_DURATION = 1.15;
+const VERTICAL_REVEAL_DURATION = 1.55;
+const HORIZONTAL_PUSH_DURATION = 1.02;
+const HORIZONTAL_POP_DURATION = 1.24;
+const PROJECT_SWITCH_DURATION = 1.05;
+
+const VERTICAL_REVEAL_DELAY_MS = 200;
+const COLD_SHOWCASE_DELAY_MS = 240;
+const HORIZONTAL_POP_DELAY_MS = 140;
+const PROJECT_SWITCH_DELAY_MS = 130;
+
+const CONTENT_SLOTS = ['home', 'project-a', 'project-b'];
+
+const getRouteKey = (pathname) => {
+  if (pathname === '/') return 'showcase';
+  if (pathname === '/home') return 'home';
+  if (pathname.startsWith('/project/')) return 'project';
+  return 'unknown';
+};
+
+const getSlotForKey = (routeKey, projectSlot) => {
+  if (routeKey === 'project') return projectSlot;
+  return routeKey;
+};
+
+const ScrollManager = ({ isTransitioning }) => {
   const { pathname, hash } = useLocation();
+  const prevTransitioningRef = useRef(isTransitioning);
+
   useEffect(() => {
+    const justFinishedTransition = prevTransitioningRef.current && !isTransitioning;
+    prevTransitioningRef.current = isTransitioning;
+
+    if (isTransitioning) return undefined;
+
+    if (justFinishedTransition && !hash) {
+      return undefined;
+    }
+
     if (hash) {
-      setTimeout(() => {
+      const timer = setTimeout(() => {
         const id = hash.replace('#', '');
         const element = document.getElementById(id);
         if (element) {
-          const navbar = document.querySelector('.navbar');
-          const offset = navbar ? navbar.offsetHeight : 72;
           window.scrollTo({
-            top: element.offsetTop - offset - 10,
+            top: Math.max(0, element.offsetTop - 74),
             behavior: 'smooth'
           });
         }
-      }, 100);
-    } else {
-      window.scrollTo(0, 0);
+      }, 90);
+      return () => clearTimeout(timer);
     }
-  }, [pathname, hash]);
+
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    return undefined;
+  }, [pathname, hash, isTransitioning]);
+
   return null;
 };
 
+const renderSlotContent = (slotKey, routePath, deferHomeBelowFold) => {
+  if (slotKey === 'home') {
+    return (
+      <>
+        <Home deferBelowFold={deferHomeBelowFold} />
+        {!deferHomeBelowFold && <Footer />}
+      </>
+    );
+  }
+  if (slotKey === 'project-a' || slotKey === 'project-b') {
+    const slug = routePath.startsWith('/project/') ? routePath.slice('/project/'.length) : '';
+    return (
+      <>
+        <ProjectDetail slugOverride={slug} />
+        <Footer />
+      </>
+    );
+  }
+  return null;
+};
+
+const EMPTY_TRANSITION = {
+  active: false,
+  axis: null,
+  horizontalMode: 'push',
+  baseSlot: null,
+  coverSlot: null,
+  basePath: null,
+  coverPath: null,
+  baseScrollY: 0,
+  coverScrollY: 0,
+  deferHomeBelowFold: false
+};
+
 const AppContent = () => {
-  const { startExperience, playClickSFX } = useAudio();
+  const { playClickSFX } = useAudio();
   const { isDark } = useTheme();
-  // splashStep: 0 = Splash, 1 = Slide Up, 2 = Open Doors, 3 = Done
-  const [splashStep, setSplashStep] = useState(
-    sessionStorage.getItem('experience-started') === 'true' ? 3 : 0
-  );
-  const experienceStarted = splashStep === 3;
+  const prefersReducedMotion = useReducedMotion();
+  const location = useLocation();
 
-  useWeightedScroll(experienceStarted);
+  const isShowcaseRoute =
+    location.pathname === '/' && !['#home', '#about', '#projects', '#contact'].includes(location.hash);
+  const currentKey = getRouteKey(location.pathname);
 
-  useEffect(() => {
-    if (experienceStarted) {
-      document.body.classList.remove('locked');
-      sessionStorage.setItem('experience-started', 'true');
-    } else {
-      document.body.classList.add('locked');
+  const [showcaseNavVisible, setShowcaseNavVisible] = useState(() => {
+    if (hasCompletedOpeningIntro) return true;
+    if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      return true;
     }
-  }, [experienceStarted]);
+    return false;
+  });
+
+  const [hasWarmShowcase, setHasWarmShowcase] = useState(() => isShowcaseRoute);
+  const [activeProjectSlot, setActiveProjectSlot] = useState('project-a');
+  const [transitionState, setTransitionState] = useState(EMPTY_TRANSITION);
+
+  const cancelTransitionRef = useRef(null);
+  const activeProjectSlotRef = useRef('project-a');
+  const transitionMetaRef = useRef(EMPTY_TRANSITION);
+  const pendingSettlementScrollRef = useRef({ apply: false, y: 0 });
+
+  const progress = useMotionValue(0);
+  const verticalCoverY = useTransform(progress, [0, 1], ['100%', '0%']);
+  const horizontalCoverX = useTransform(progress, [0, 1], ['100%', '0%']);
+  const horizontalBaseX = useTransform(progress, [0, 1], ['0%', '-10%']);
+  const projectNextCoverX = useTransform(progress, [0, 1], ['100%', '0%']);
+  const projectNextBaseX = useTransform(progress, [0, 1], ['0%', '-28%']);
+  const projectPrevCoverX = useTransform(progress, [0, 1], ['-100%', '0%']);
+  const projectPrevBaseX = useTransform(progress, [0, 1], ['0%', '28%']);
+  const scrimOpacity = useTransform(progress, [0, 1], [0, 1]);
+
+  const currentSlot = getSlotForKey(currentKey, activeProjectSlot);
+  const isTransitionActive =
+    transitionState.active &&
+    !prefersReducedMotion &&
+    (currentSlot === transitionState.baseSlot || currentSlot === transitionState.coverSlot);
+
+  const isVerticalTransition = isTransitionActive && transitionState.axis === 'vertical';
+  const isHorizontalTransition = isTransitionActive && transitionState.axis === 'horizontal';
+  const isShowcaseVisible = isShowcaseRoute || isVerticalTransition;
+  const keepShowcaseMounted =
+    isShowcaseVisible || (hasWarmShowcase && currentKey !== 'unknown');
+
+  useWeightedScroll(!isShowcaseRoute && !isTransitionActive);
 
   useEffect(() => {
-    let timer;
-    if (splashStep === 1) {
-      // Tunggu pintu naik (0.8s) + Teks muncul (0.5s) + Baca (0.8s)
-      timer = setTimeout(() => {
-        setSplashStep(2);
-        // Mainkan SFX swoosh saat pintu mulai terbuka
-        const swoosh = new Audio(swooshSfx);
-        swoosh.volume = 0.6;
-        swoosh.play().catch(e => console.log('Swoosh SFX play failed', e));
-      }, 2100);
-    } else if (splashStep === 2) {
-      // Tunggu pintu terbuka (1s)
-      timer = setTimeout(() => {
-        setSplashStep(3);
-      }, 1000);
-    }
-    return () => clearTimeout(timer);
-  }, [splashStep]);
-
-  useEffect(() => {
-    // Add global click listener for SFX
-    const handleClick = (e) => {
-      const target = e.target.closest(
-        'button, .btn, .nav-link, .pc-link, .ps-link-simple, ' +
-        'a.btn-accent, a.btn-outline-accent, a.btn-outline-light, ' +
-        '.btn-tab, .whatsapp-float, .navbar-brand'
-      );
-      if (target && target.id !== 'start-btn') {
-        // playClickSFX is available via context
+    document.body.classList.remove('locked');
+    return () => {
+      if (cancelTransitionRef.current) {
+        cancelTransitionRef.current();
+        cancelTransitionRef.current = null;
       }
     };
-    document.addEventListener('click', handleClick);
-    return () => document.removeEventListener('click', handleClick);
   }, []);
 
-  const handleStart = () => {
-    startExperience();
-    setSplashStep(1);
+  useEffect(() => {
+    const handlePopState = () => {
+      if (cancelTransitionRef.current) {
+        cancelTransitionRef.current();
+        cancelTransitionRef.current = null;
+      }
+      pendingSettlementScrollRef.current = { apply: false, y: 0 };
+      transitionMetaRef.current = EMPTY_TRANSITION;
+      setTransitionState(EMPTY_TRANSITION);
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  useLayoutEffect(() => {
+    if (!isTransitionActive && pendingSettlementScrollRef.current.apply) {
+      const targetY = pendingSettlementScrollRef.current.y;
+      pendingSettlementScrollRef.current = { apply: false, y: 0 };
+      window.scrollTo({ top: targetY, behavior: 'instant' });
+    }
+  }, [isTransitionActive]);
+
+  if (location.pathname === '/' && ['#home', '#about', '#projects', '#contact'].includes(location.hash)) {
+    return <Navigate to={`/home${location.hash}`} replace />;
+  }
+
+  const cancelActiveTransition = () => {
+    if (cancelTransitionRef.current) {
+      cancelTransitionRef.current();
+      cancelTransitionRef.current = null;
+    }
   };
 
+  const prepareRouteTransition = (
+    fromPath,
+    toPath,
+    capturedScrollY = 0,
+    hasHash = false,
+    projectNavDir = null
+  ) => {
+    if (prefersReducedMotion) return;
+
+    const fromKey = getRouteKey(fromPath);
+    const toKey = getRouteKey(toPath);
+    if (fromKey === 'unknown' || toKey === 'unknown') return;
+    if (fromPath === toPath) return;
+
+    const isProjectToProject = fromKey === 'project' && toKey === 'project';
+    if (fromKey === toKey && !isProjectToProject) return;
+
+    const prevMeta = transitionMetaRef.current;
+    const wasActive = prevMeta.active;
+    const currentProjSlot = activeProjectSlotRef.current;
+
+    const isSameActivePair =
+      wasActive &&
+      ((fromKey === getRouteKey(prevMeta.basePath || '') &&
+        toKey === getRouteKey(prevMeta.coverPath || '')) ||
+        (fromKey === getRouteKey(prevMeta.coverPath || '') &&
+          toKey === getRouteKey(prevMeta.basePath || '')));
+
+    let axis;
+    let horizontalMode = 'push';
+    let baseSlot;
+    let coverSlot;
+    let basePath;
+    let coverPath;
+    let targetValue;
+    let baseDuration;
+    let easeCurve;
+    let delayMs = 0;
+    let baseScrollY = 0;
+    let coverScrollY = 0;
+
+    if (isProjectToProject) {
+      const nextProjSlot = currentProjSlot === 'project-a' ? 'project-b' : 'project-a';
+      axis = 'horizontal';
+      horizontalMode = projectNavDir === 'prev' ? 'project-prev' : 'project-next';
+      baseSlot = currentProjSlot;
+      coverSlot = nextProjSlot;
+      basePath = fromPath;
+      coverPath = toPath;
+      targetValue = 1;
+      baseDuration = PROJECT_SWITCH_DURATION;
+      easeCurve = RETURN_EASE;
+      delayMs = PROJECT_SWITCH_DELAY_MS;
+      baseScrollY = capturedScrollY;
+      coverScrollY = 0;
+    } else if (fromKey === 'showcase' || toKey === 'showcase') {
+      axis = 'vertical';
+      baseSlot = 'showcase';
+      coverSlot = getSlotForKey(fromKey === 'showcase' ? toKey : fromKey, currentProjSlot);
+      basePath = '/';
+      coverPath = fromKey === 'showcase' ? toPath : fromPath;
+      targetValue = toKey === 'showcase' ? 0 : 1;
+      const isReturning = targetValue === 0;
+      baseDuration = isReturning ? VERTICAL_REVEAL_DURATION : VERTICAL_COVER_DURATION;
+      easeCurve = isReturning ? RETURN_EASE : FORWARD_EASE;
+      if (isReturning && !isSameActivePair) {
+        delayMs = hasWarmShowcase ? VERTICAL_REVEAL_DELAY_MS : COLD_SHOWCASE_DELAY_MS;
+      }
+      coverScrollY = isReturning
+        ? capturedScrollY
+        : isSameActivePair
+          ? prevMeta.coverScrollY
+          : 0;
+      if (toKey === 'showcase') {
+        hasCompletedOpeningIntro = true;
+        setShowcaseNavVisible(true);
+      }
+      setHasWarmShowcase(true);
+    } else {
+      axis = 'horizontal';
+      horizontalMode = 'push';
+      if (fromKey === 'project' && toKey === 'home') {
+        basePath = fromPath;
+        coverPath = toPath;
+        targetValue = 1;
+      } else {
+        basePath = toPath;
+        coverPath = fromPath;
+        targetValue = 0;
+      }
+
+      baseSlot = getSlotForKey(getRouteKey(basePath), currentProjSlot);
+      coverSlot = getSlotForKey(getRouteKey(coverPath), currentProjSlot);
+
+      const isPop = targetValue === 0;
+      baseDuration = isPop ? HORIZONTAL_POP_DURATION : HORIZONTAL_PUSH_DURATION;
+      easeCurve = isPop ? RETURN_EASE : FORWARD_EASE;
+      if (isPop && !isSameActivePair) {
+        delayMs = HORIZONTAL_POP_DELAY_MS;
+      }
+
+      if (isSameActivePair) {
+        baseScrollY = prevMeta.baseScrollY;
+        coverScrollY = prevMeta.coverScrollY;
+      } else if (isPop) {
+        coverScrollY = capturedScrollY;
+      } else {
+        baseScrollY = capturedScrollY;
+      }
+    }
+
+    const deferHomeBelowFold =
+      (toKey === 'home' && fromKey === 'showcase' && (!isSameActivePair || prevMeta.deferHomeBelowFold)) ||
+      (fromKey === 'home' && toKey === 'showcase' && capturedScrollY < 100);
+
+    const wasColdShowcase = toKey === 'showcase' && !hasWarmShowcase;
+
+    cancelActiveTransition();
+
+    if (isProjectToProject || !isSameActivePair) {
+      progress.set(targetValue === 1 ? 0 : 1);
+    }
+
+    const nextState = {
+      active: true,
+      axis,
+      horizontalMode,
+      baseSlot,
+      coverSlot,
+      basePath,
+      coverPath,
+      baseScrollY,
+      coverScrollY,
+      deferHomeBelowFold
+    };
+    transitionMetaRef.current = nextState;
+    setTransitionState(nextState);
+
+    const settledSlot = targetValue === 0 ? baseSlot : coverSlot;
+    const targetScrollRestore = targetValue === 0 ? baseScrollY : coverScrollY;
+
+    let cancelled = false;
+    let rafOne = null;
+    let rafTwo = null;
+    let delayTimer = null;
+    let safetyTimer = null;
+    let controls = null;
+
+    const finalize = () => {
+      if (cancelled) return;
+      cancelled = true;
+      if (safetyTimer !== null) clearTimeout(safetyTimer);
+      cancelTransitionRef.current = null;
+      if (settledSlot === 'project-a' || settledSlot === 'project-b') {
+        activeProjectSlotRef.current = settledSlot;
+        setActiveProjectSlot(settledSlot);
+      }
+      pendingSettlementScrollRef.current = hasHash
+        ? { apply: false, y: 0 }
+        : { apply: true, y: targetScrollRestore > 0 ? targetScrollRestore : 0 };
+      transitionMetaRef.current = EMPTY_TRANSITION;
+      setTransitionState(EMPTY_TRANSITION);
+    };
+
+    const launchTween = () => {
+      if (cancelled) return;
+      const currentVal = progress.get();
+      const remaining = Math.abs(targetValue - currentVal);
+      if (remaining < 0.002) {
+        finalize();
+        return;
+      }
+
+      const duration = Math.max(0.28, remaining * baseDuration);
+      controls = animate(progress, targetValue, {
+        duration,
+        ease: easeCurve
+      });
+      controls.then(finalize);
+      safetyTimer = setTimeout(finalize, Math.ceil((duration + 0.45) * 1000));
+    };
+
+    if (delayMs > 0 || wasColdShowcase) {
+      delayTimer = setTimeout(() => {
+        if (!cancelled) {
+          rafOne = window.requestAnimationFrame(launchTween);
+        }
+      }, delayMs);
+    } else if (isProjectToProject || !isSameActivePair) {
+      rafOne = window.requestAnimationFrame(() => {
+        if (cancelled) return;
+        rafTwo = window.requestAnimationFrame(launchTween);
+      });
+    } else {
+      rafOne = window.requestAnimationFrame(launchTween);
+    }
+
+    cancelTransitionRef.current = () => {
+      cancelled = true;
+      if (rafOne !== null) window.cancelAnimationFrame(rafOne);
+      if (rafTwo !== null) window.cancelAnimationFrame(rafTwo);
+      if (delayTimer !== null) clearTimeout(delayTimer);
+      if (safetyTimer !== null) clearTimeout(safetyTimer);
+      if (controls) controls.stop();
+    };
+  };
+
+  const handleAppClickCapture = (e) => {
+    if (
+      e.defaultPrevented ||
+      e.button !== 0 ||
+      e.metaKey ||
+      e.ctrlKey ||
+      e.shiftKey ||
+      e.altKey
+    ) {
+      return;
+    }
+    const anchor = e.target instanceof Element ? e.target.closest('a[href]') : null;
+    if (!anchor) return;
+    if (anchor.hasAttribute('download') || (anchor.target && anchor.target !== '_self')) return;
+
+    let targetUrl;
+    try {
+      targetUrl = new URL(anchor.href, window.location.origin);
+    } catch {
+      return;
+    }
+    if (targetUrl.origin !== window.location.origin) return;
+    if (targetUrl.pathname === location.pathname) return;
+
+    const projectNavDir = anchor.dataset.projectNav || null;
+    prepareRouteTransition(
+      location.pathname,
+      targetUrl.pathname,
+      window.scrollY,
+      Boolean(targetUrl.hash),
+      projectNavDir
+    );
+  };
+
+  const handleShowcaseIntroFinish = () => {
+    hasCompletedOpeningIntro = true;
+    setShowcaseNavVisible(true);
+  };
+
+  const handleShowcaseNavigate = (nextPath) => {
+    prepareRouteTransition('/', nextPath, 0, false, null);
+  };
+
+  if (currentKey === 'unknown') {
+    return <Navigate to="/" replace />;
+  }
+
+  const activeCoverX =
+    transitionState.horizontalMode === 'project-prev'
+      ? projectPrevCoverX
+      : transitionState.horizontalMode === 'project-next'
+        ? projectNextCoverX
+        : horizontalCoverX;
+  const activeBaseX =
+    transitionState.horizontalMode === 'project-prev'
+      ? projectPrevBaseX
+      : transitionState.horizontalMode === 'project-next'
+        ? projectNextBaseX
+        : horizontalBaseX;
+  const isIncomingFromLeft =
+    isHorizontalTransition && transitionState.horizontalMode === 'project-prev';
+
   return (
-    <>
-      <ScrollToTop />
+    <div onClickCapture={handleAppClickCapture}>
+      <ScrollManager isTransitioning={isTransitionActive} />
+      <Navbar
+        visible={!isShowcaseRoute || showcaseNavVisible}
+        isCurtainTransition={isVerticalTransition}
+      />
 
-      <AnimatePresence>
-        {splashStep === 0 && (
-          <motion.div
-            key="splash"
-            exit={{ y: '-100vh' }}
-            transition={{ duration: 0.8, ease: "anticipate" }}
+      {!isShowcaseRoute && !isTransitionActive && (
+        <a
+          href="https://wa.me/6282247250393?text=Halo%20Agus,%20saya%20melihat%20portfolio%20Anda%20dan%20tertarik%20untuk%20berdiskusi."
+          className="whatsapp-float"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Hubungi saya di WhatsApp"
+          onClick={() => playClickSFX()}
+        >
+          <i className="fab fa-whatsapp"></i>
+          <span className="tooltip-text">Chat Saya</span>
+        </a>
+      )}
+
+      <div id="main-content" style={{ position: 'relative' }}>
+        {keepShowcaseMounted && (
+          <div
             style={{
               position: 'fixed',
               inset: 0,
-              backgroundColor: 'var(--nb-bg)',
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              justifyContent: 'center',
-              zIndex: 10000,
-              borderBottom: 'var(--nb-border)'
+              overflow: 'hidden',
+              zIndex: isShowcaseVisible ? 1 : -1,
+              visibility: isShowcaseVisible ? 'visible' : 'hidden',
+              pointerEvents: isShowcaseRoute && !isTransitionActive ? 'auto' : 'none'
             }}
           >
-            {/* Decorative Lottie Animations */}
-            <motion.div
-              initial={{ opacity: 0, scale: 0, rotate: -45 }}
-              animate={{ opacity: 1, scale: 1, rotate: 10 }}
-              transition={{ delay: 0.3, type: "spring", stiffness: 200 }}
-              style={{ position: 'absolute', top: 'clamp(3%, 10vw, 15%)', left: 'clamp(3%, 10vw, 15%)', width: 'clamp(90px, 15vw, 150px)' }}
-            >
-              <Lottie animationData={starAnimation} loop={true} />
-            </motion.div>
-
-            <motion.div
-              initial={{ opacity: 0, scale: 0, rotate: 45 }}
-              animate={{ opacity: 1, scale: 1, rotate: -10 }}
-              transition={{ delay: 0.5, type: "spring", stiffness: 200 }}
-              style={{ position: 'absolute', bottom: 'clamp(3%, 10vw, 15%)', right: 'clamp(3%, 10vw, 15%)', width: 'clamp(110px, 18vw, 180px)' }}
-            >
-              <Lottie animationData={computerAnimation} loop={true} />
-            </motion.div>
-
-            <motion.div
-              initial={{ scale: 0, rotate: -180 }}
-              animate={{ scale: 1, rotate: -3 }}
-              transition={{ type: "spring", stiffness: 150, damping: 15, delay: 0.2 }}
-              className="p-4 p-md-5"
-              style={{
-                background: 'var(--nb-yellow)',
-                border: '5px solid black',
-                boxShadow: '8px 8px 0px var(--nb-accent)',
-                textAlign: 'center',
-                marginBottom: 'clamp(1.5rem, 5vw, 3rem)',
-                maxWidth: '90vw',
-                position: 'relative',
-                zIndex: 2
-              }}
-            >
-              <h1 className="fw-bold mb-0" style={{ fontSize: 'clamp(2rem, 8vw, 3.5rem)', textTransform: 'uppercase', letterSpacing: '2px', color: '#1a1a2e' }}>Agus Prana</h1>
-              <p className="fw-bold mt-2 mb-0" style={{ fontSize: 'clamp(0.9rem, 3vw, 1.2rem)', color: '#1a1a2e' }}>PORTFOLIO EXPERIENCE</p>
-            </motion.div>
-
-            <motion.button
-              id="start-btn"
-              className="btn btn-accent px-4 px-md-5 py-3 fw-bold"
-              style={{ fontSize: 'clamp(1rem, 4vw, 1.2rem)', border: '3px solid black', boxShadow: 'var(--nb-shadow-lg)', borderRadius: '8px', zIndex: 2, position: 'relative' }}
-              initial={{ opacity: 0, y: 50 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.6, type: "spring", stiffness: 200 }}
-              onClick={handleStart}
-              whileHover={{ scale: 1.05, rotate: 2, backgroundColor: 'var(--nb-surface)', color: 'var(--nb-dark)' }}
-              whileTap={{ scale: 0.95 }}
-            >
-              ENTER NOW <i className="fas fa-arrow-right ms-2"></i>
-            </motion.button>
-          </motion.div>
+            <ShowcaseGallery
+              playOpeningIntro={!showcaseNavVisible}
+              onIntroFinish={handleShowcaseIntroFinish}
+              isInteractive={isShowcaseRoute && !isTransitionActive}
+              suspended={!isShowcaseVisible}
+              onBeforeNavigate={handleShowcaseNavigate}
+            />
+          </div>
         )}
 
-        {(splashStep === 1 || splashStep === 2) && (
-          <motion.div
-            key="welcome-sequence"
+        {isTransitionActive && (
+          <MotionDiv
+            aria-hidden="true"
             style={{
               position: 'fixed',
               inset: 0,
-              zIndex: 9999,
-              display: 'flex',
-              pointerEvents: 'none'
+              zIndex: 15,
+              pointerEvents: 'none',
+              opacity: scrimOpacity,
+              background: isDark ? 'rgba(0, 0, 0, 0.56)' : 'rgba(26, 26, 46, 0.22)'
             }}
-          >
-            {/* Left Door */}
-            <motion.div
-              initial={{ x: 0 }}
-              animate={{
-                x: splashStep === 2 ? '-50vw' : 0
-              }}
-              transition={{
-                x: { duration: 1, ease: "easeInOut" }
-              }}
-              style={{
-                width: '50vw',
-                height: '100vh',
-                backgroundColor: 'var(--nb-surface)',
-              }}
-            />
-            {/* Right Door */}
-            <motion.div
-              initial={{ x: 0 }}
-              animate={{
-                x: splashStep === 2 ? '50vw' : 0
-              }}
-              transition={{
-                x: { duration: 1, ease: "easeInOut" }
-              }}
-              style={{
-                width: '50vw',
-                height: '100vh',
-                backgroundColor: 'var(--nb-surface)',
-              }}
-            />
-            {/* WELCOME Text */}
-            <motion.h1
-              initial={{ opacity: 0, scale: 3, rotate: -15, x: '-50%', y: '-50%' }}
-              animate={{
-                opacity: splashStep === 1 ? 1 : 0,
-                scale: splashStep === 1 ? 1 : 1.5,
-                rotate: splashStep === 1 ? -3 : 5,
-                x: '-50%', y: '-50%'
-              }}
-              transition={{
-                opacity: { delay: splashStep === 1 ? 0.4 : 0, duration: splashStep === 1 ? 0.2 : 0.3 },
-                scale: { delay: splashStep === 1 ? 0.4 : 0, type: 'spring', stiffness: 300, damping: 12 },
-                rotate: { delay: splashStep === 1 ? 0.4 : 0, type: 'spring', stiffness: 250, damping: 10 }
-              }}
-              style={{
-                position: 'absolute',
-                top: '50%',
-                left: '50%',
-                color: 'var(--nb-yellow, #FFD600)',
-                WebkitTextStroke: isDark ? '10px #e8e6e3' : '10px #000',
-                paintOrder: 'stroke fill',
-                fontSize: 'clamp(3rem, 10vw, 5rem)',
-                fontWeight: 900,
-                letterSpacing: 'clamp(2px, 2vw, 8px)',
-                zIndex: 10000,
-                textShadow: '6px 6px 0px var(--nb-accent)'
-              }}
-            >
-              WELCOME
-            </motion.h1>
-          </motion.div>
+          />
         )}
-      </AnimatePresence>
 
-      {experienceStarted && (
-        <div>
-          <Navbar />
-          <a href="https://wa.me/6282247250393?text=Halo%20Agus,%20saya%20melihat%20portfolio%20Anda%20dan%20tertarik%20untuk%20berdiskusi."
-            className="whatsapp-float"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Hubungi saya di WhatsApp"
-            onClick={() => playClickSFX()}>
-            <i className="fab fa-whatsapp"></i>
-            <span className="tooltip-text">Chat Saya</span>
-          </a>
-        </div>
-      )}
+        {CONTENT_SLOTS.map((slotKey) => {
+          const isCoverRole = isTransitionActive && transitionState.coverSlot === slotKey;
+          const isBaseRole = isTransitionActive && transitionState.baseSlot === slotKey;
+          const isIdleCurrent = !isTransitionActive && currentSlot === slotKey;
 
-      {experienceStarted && (
-        <div id="main-content">
-          <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/business" element={<Business />} />
-          </Routes>
-          <Footer />
-        </div>
-      )}
-    </>
+          if (!isCoverRole && !isBaseRole && !isIdleCurrent) {
+            return null;
+          }
+
+          const slotPath = isCoverRole
+            ? transitionState.coverPath
+            : isBaseRole
+              ? transitionState.basePath
+              : location.pathname;
+
+          const frozenScrollY = isCoverRole
+            ? transitionState.coverScrollY
+            : isBaseRole
+              ? transitionState.baseScrollY
+              : 0;
+          const deferBelowFold =
+            slotKey === 'home' && isTransitionActive && transitionState.deferHomeBelowFold;
+          const isMovingSheet = isCoverRole || isBaseRole;
+
+          const coverEdgeShadow = isHorizontalTransition
+            ? isIncomingFromLeft
+              ? isDark
+                ? 'inset -1px 0 0 rgba(232, 230, 227, 0.14)'
+                : 'inset -1px 0 0 rgba(26, 26, 46, 0.12)'
+              : isDark
+                ? 'inset 1px 0 0 rgba(232, 230, 227, 0.14)'
+                : 'inset 1px 0 0 rgba(26, 26, 46, 0.12)'
+            : isDark
+              ? 'inset 0 1px 0 rgba(232, 230, 227, 0.14)'
+              : 'inset 0 1px 0 rgba(26, 26, 46, 0.12)';
+
+          const layerStyle = !isMovingSheet
+            ? { position: 'relative', zIndex: 2, x: 0, y: 0 }
+            : isCoverRole
+              ? {
+                  position: 'fixed',
+                  inset: 0,
+                  overflow: 'hidden',
+                  zIndex: 25,
+                  x: isHorizontalTransition ? activeCoverX : 0,
+                  y: isVerticalTransition ? verticalCoverY : 0,
+                  backgroundColor: 'var(--nb-bg)',
+                  boxShadow: coverEdgeShadow,
+                  pointerEvents: 'none',
+                  willChange: 'transform'
+                }
+              : {
+                  position: 'fixed',
+                  inset: 0,
+                  overflow: 'hidden',
+                  zIndex: 1,
+                  x: isHorizontalTransition ? activeBaseX : 0,
+                  y: 0,
+                  backgroundColor: 'var(--nb-bg)',
+                  pointerEvents: 'none',
+                  willChange: 'transform'
+                };
+
+          return (
+            <MotionDiv
+              key={slotKey}
+              className={isMovingSheet ? 'curtain-sheet-freeze' : undefined}
+              style={layerStyle}
+            >
+              <div
+                style={
+                  isMovingSheet && frozenScrollY > 0
+                    ? { transform: `translateY(-${frozenScrollY}px)` }
+                    : undefined
+                }
+              >
+                {renderSlotContent(slotKey, slotPath, deferBelowFold)}
+              </div>
+            </MotionDiv>
+          );
+        })}
+      </div>
+    </div>
   );
 };
 

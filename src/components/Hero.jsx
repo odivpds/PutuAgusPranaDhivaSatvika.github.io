@@ -34,7 +34,7 @@ const Hero = () => {
               animate={{ y: 0, opacity: 1, rotate: 0 }}
               transition={{ type: "spring", stiffness: 250, damping: 18, delay: 0.1 }}
             >
-              <h5 className="text-accent fw-bold mb-3 mt-5 mt-lg-0" style={{ letterSpacing: '1px' }}>Agus Prana | FULL STACK WEB DEVELOPER</h5>
+              <h5 className="text-accent fw-bold mb-3 mt-5 mt-lg-0" style={{ letterSpacing: '1px' }}>DHIVA | FULL STACK WEB DEVELOPER</h5>
               <h1 className="display-5 display-lg-3 text-nb-dark mb-4" style={{ fontWeight: 800, textTransform: 'uppercase', letterSpacing: '-2px' }}>Membangun Solusi Digital dengan Presisi.</h1>
               <p className="lead text-nb-muted mb-5 px-2 px-lg-0" style={{ fontWeight: 500 }}>Membangun aplikasi web yang fungsional dengan kode yang bersih menggunakan Laravel, ReactJS, dan NodeJS.
               </p>
@@ -76,14 +76,14 @@ const Hero = () => {
                   height: '35px',
                   background: 'var(--nb-surface)',
                   border: 'var(--nb-border-sm)',
-                  boxShadow: 'var(--nb-shadow)',
+                  boxShadow: 'var(--nb-shadow-hover)',
                   zIndex: 2
                 }}></div>
 
                 {/* Polaroid Frame */}
                 <div style={{
                   border: 'var(--nb-border)',
-                  boxShadow: '10px 10px 0px var(--nb-accent)',
+                  boxShadow: '3px 3px 0px var(--nb-accent)',
                   borderRadius: '0',
                   overflow: 'hidden',
                   aspectRatio: '1',
@@ -91,7 +91,7 @@ const Hero = () => {
                   padding: '15px 15px 40px 15px',
                   position: 'relative'
                 }}>
-                  <img src={agusPranaImg} alt="Agus Prana" style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center', filter: 'contrast(1.1) saturate(1.1)', border: 'var(--nb-border-sm)' }} />
+                  <img src={agusPranaImg} alt="DHIVA" style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center', filter: 'contrast(1.1) saturate(1.1)', border: 'var(--nb-border-sm)' }} />
                 </div>
               </div>
             </motion.div>
