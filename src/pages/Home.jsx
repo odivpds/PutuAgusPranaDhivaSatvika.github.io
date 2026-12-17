@@ -6,7 +6,7 @@ import Contact from '../components/Contact';
 
 const Home = ({ deferBelowFold = false }) => {
   return (
-    <>
+    <main id="home-main">
       <Hero />
       {!deferBelowFold && (
         <>
@@ -15,7 +15,7 @@ const Home = ({ deferBelowFold = false }) => {
           <Contact />
         </>
       )}
-    </>
+    </main>
   );
 };
 

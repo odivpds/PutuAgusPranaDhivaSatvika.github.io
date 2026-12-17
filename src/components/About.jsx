@@ -1,5 +1,5 @@
 import React, { useRef, useState, useEffect } from 'react';
-import { motion, useScroll, useTransform, AnimatePresence } from 'framer-motion';
+import { motion, useReducedMotion, useScroll, useTransform, AnimatePresence } from 'framer-motion';
 
 import certToeic from '../context/image copy 2.png';
 import certIc3 from '../context/image copy.png';
@@ -9,9 +9,11 @@ import resumeFile from '../context/Resume-PutuAgusPranaDhivaSatvika.pdf';
 
 import confetti from 'canvas-confetti';
 import { useLanguage } from '../context/LanguageContext';
+import { shouldSkipMotion } from '../utils/seoRuntime';
 
 const About = () => {
   const { t } = useLanguage();
+  const skipMotion = shouldSkipMotion(useReducedMotion());
   const ref = useRef(null);
   const [showDownloadAlert, setShowDownloadAlert] = useState(false);
 
@@ -64,7 +66,7 @@ const About = () => {
               width: '100vw'
             }}
           >
-            <h1 className="fw-black text-uppercase m-0" style={{
+            <p className="fw-black text-uppercase m-0" style={{
               fontSize: 'clamp(4rem, 10vw, 8rem)',
               color: 'var(--nb-yellow)',
               WebkitTextStroke: '4px var(--nb-dark)',
@@ -72,15 +74,15 @@ const About = () => {
               lineHeight: 1
             }}>
               THANK YOUU
-            </h1>
-            <h2 className="fw-bold text-uppercase mt-2" style={{
+            </p>
+            <p className="fw-bold text-uppercase mt-2" style={{
               fontSize: 'clamp(1.5rem, 4vw, 3rem)',
               color: 'var(--nb-cyan)',
               WebkitTextStroke: '2px var(--nb-dark)',
               textShadow: '4px 4px 0px var(--nb-dark)'
             }}>
-              🎉 You're Awesome! 🎉
-            </h2>
+              🎉 You&apos;re Awesome! 🎉
+            </p>
           </motion.div>
         )}
       </AnimatePresence>
@@ -89,13 +91,13 @@ const About = () => {
         <div className="container">
           <motion.div
             className="text-center mb-5"
-            initial={{ opacity: 0, y: 20 }}
+            initial={skipMotion ? false : { opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-100px" }}
-            transition={{ duration: 0.6 }}
+            transition={{ duration: skipMotion ? 0 : 0.6 }}
           >
-            <h6 className="text-accent fw-bold uppercase" style={{ letterSpacing: '2px', fontSize: '0.85rem' }}>MAIN TECH STACK</h6>
-            <h4 className="text-nb-dark fw-bold h5">{t('Technologies & Programming Languages', 'Teknologi & Bahasa Pemrograman')}</h4>
+            <p className="h6 text-accent fw-bold text-uppercase" style={{ letterSpacing: '2px', fontSize: '0.85rem' }}>MAIN TECH STACK</p>
+            <h2 className="text-nb-dark fw-bold h5">{t('Technologies & Programming Languages', 'Teknologi & Bahasa Pemrograman')}</h2>
           </motion.div>
           <div className="marquee-wrapper" style={{ maskImage: 'none', WebkitMaskImage: 'none' }}>
             <div className="marquee-track">
@@ -116,14 +118,14 @@ const About = () => {
       </section>
 
       <section className="section-padding position-relative" ref={ref} style={{ overflow: 'hidden' }}>
-        <motion.div style={{ position: 'absolute', top: '10%', left: '5%', y: y1, rotate: rotate1, zIndex: 0, opacity: 0.1 }}>
-          <svg width="100" height="100" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <motion.div aria-hidden="true" style={{ position: 'absolute', top: '10%', left: '5%', y: y1, rotate: rotate1, zIndex: 0, opacity: 0.1 }}>
+          <svg width="100" height="100" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
             <path d="M50 0L61.2257 38.7743L100 50L61.2257 61.2257L50 100L38.7743 61.2257L0 50L38.7743 38.7743L50 0Z" fill="var(--nb-dark)" />
           </svg>
         </motion.div>
 
-        <motion.div style={{ position: 'absolute', bottom: '15%', right: '8%', y: y2, rotate: rotate2, zIndex: 0, opacity: 0.1 }}>
-          <svg width="120" height="120" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <motion.div aria-hidden="true" style={{ position: 'absolute', bottom: '15%', right: '8%', y: y2, rotate: rotate2, zIndex: 0, opacity: 0.1 }}>
+          <svg width="120" height="120" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
             <path d="M50 0L61.2257 38.7743L100 50L61.2257 61.2257L50 100L38.7743 61.2257L0 50L38.7743 38.7743L50 0Z" fill="var(--nb-dark)" />
           </svg>
         </motion.div>
@@ -133,7 +135,7 @@ const About = () => {
             <motion.div
               className="col-lg-6"
               variants={containerVariants}
-              initial="hidden"
+              initial={skipMotion ? false : "hidden"}
               whileInView="visible"
               viewport={{ once: true, margin: "-100px" }}
             >
@@ -145,19 +147,19 @@ const About = () => {
                 )}
               </motion.p>
 
-              <motion.h4 variants={itemVariants} className="text-nb-dark mb-4 mt-5">{t('Education', 'Pendidikan')}</motion.h4>
+              <motion.h3 variants={itemVariants} className="h4 text-nb-dark mb-4 mt-5">{t('Education', 'Pendidikan')}</motion.h3>
               <motion.div variants={itemVariants} whileHover={{ scale: 1.05, rotate: -2, x: 10, backgroundColor: 'var(--nb-surface)' }} className="education-item mb-4 ps-3 py-2 rounded" style={{ borderLeft: '4px solid var(--nb-accent)', cursor: 'pointer' }}>
-                <h6 className="text-nb-dark mb-0 fw-bold">{t('Science & Mathematics', 'MIPA')}</h6>
+                <h4 className="h6 text-nb-dark mb-0 fw-bold">{t('Science & Mathematics', 'MIPA')}</h4>
                 <span className="text-accent small fw-bold">2019 — 2022</span>
                 <p className="text-nb-muted small mt-1">SMA Negeri 1 Tampaksiring</p>
               </motion.div>
               <motion.div variants={itemVariants} whileHover={{ scale: 1.05, rotate: 2, x: 10, backgroundColor: 'var(--nb-surface)' }} className="education-item mb-4 ps-3 py-2 rounded" style={{ borderLeft: '4px solid var(--nb-accent)', cursor: 'pointer' }}>
-                <h6 className="text-nb-dark mb-0 fw-bold">{t('B.Sc. in Informatics', 'S1 Informatika')}</h6>
+                <h4 className="h6 text-nb-dark mb-0 fw-bold">{t('B.Sc. in Informatics', 'S1 Informatika')}</h4>
                 <span className="text-accent small fw-bold">2022 — 2026</span>
                 <p className="text-nb-muted small mt-1">Institut Bisnis dan Teknologi Indonesia</p>
               </motion.div>
 
-              <motion.h4 variants={itemVariants} className="text-nb-dark mb-4 mt-5">Tools & Workflow</motion.h4>
+              <motion.h3 variants={itemVariants} className="h4 text-nb-dark mb-4 mt-5">Tools &amp; Workflow</motion.h3>
               <motion.div variants={itemVariants} className="d-flex flex-wrap gap-2 mb-4">
                 {['Git & GitHub', 'Docker', 'Postman', 'Figma', 'Linux / Ubuntu', 'SQLite', 'Trello'].map(tool => (
                   <span key={tool} className="badge text-nb-dark" style={{ background: 'var(--nb-surface)', border: 'var(--nb-border-sm)', boxShadow: 'var(--nb-shadow-hover)', fontSize: '0.85rem', padding: '0.5rem 0.8rem' }}>
@@ -166,22 +168,22 @@ const About = () => {
                 ))}
               </motion.div>
 
-              <motion.h4 variants={itemVariants} className="text-nb-dark mb-4 mt-5 d-flex align-items-center">
+              <motion.h3 variants={itemVariants} className="h4 text-nb-dark mb-4 mt-5 d-flex align-items-center">
                 {t('Certifications', 'Sertifikasi')}
                 <span className="badge text-dark ms-3" style={{ backgroundColor: '#FFD700', border: '1px solid #1a1a2e', boxShadow: '1.5px 1.5px 0px #FF8C00', fontSize: '0.65rem', padding: '0.3rem 0.5rem', fontWeight: 'bold', letterSpacing: '0.5px' }}>
-                  <i className="fa-solid fa-hand-pointer me-1"></i>{t('CLICK TO VERIFY', 'KLIK UNTUK VERIFIKASI')}
+                  <i className="fa-solid fa-hand-pointer me-1" aria-hidden="true"></i>{t('CLICK TO VERIFY', 'KLIK UNTUK VERIFIKASI')}
                 </span>
-              </motion.h4>
+              </motion.h3>
 
               <a href={certJinom} target="_blank" rel="noreferrer" className="text-decoration-none">
                 <motion.div variants={itemVariants} whileHover={{ scale: 1.02, rotate: 1, x: 5, backgroundColor: 'var(--nb-surface)' }} className="education-item mb-3 ps-3 py-2 rounded" style={{ borderLeft: '4px solid var(--nb-accent)', cursor: 'pointer' }}>
                   <div className="d-flex justify-content-between align-items-center pe-3">
                     <div>
-                      <h6 className="text-nb-dark mb-0 fw-bold">Web Developer Internship</h6>
+                      <h4 className="h6 text-nb-dark mb-0 fw-bold">Web Developer Internship</h4>
                       <span className="text-accent small fw-bold">2026</span>
                       <p className="text-nb-muted small mt-1 mb-0">PT. Jinom Network Indonesia</p>
                     </div>
-                    <i className="fa-solid fa-qrcode fa-2x text-nb-dark opacity-50" title="Verify Authenticity"></i>
+                    <i className="fa-solid fa-qrcode fa-2x text-nb-dark opacity-50" aria-hidden="true" title="Verify Authenticity"></i>
                   </div>
                 </motion.div>
               </a>
@@ -190,11 +192,11 @@ const About = () => {
                 <motion.div variants={itemVariants} whileHover={{ scale: 1.02, rotate: -1, x: 5, backgroundColor: 'var(--nb-surface)' }} className="education-item mb-3 ps-3 py-2 rounded" style={{ borderLeft: '4px solid var(--nb-accent)', cursor: 'pointer' }}>
                   <div className="d-flex justify-content-between align-items-center pe-3">
                     <div>
-                      <h6 className="text-nb-dark mb-0 fw-bold">IT Specialist - Databases</h6>
+                      <h4 className="h6 text-nb-dark mb-0 fw-bold">IT Specialist - Databases</h4>
                       <span className="text-accent small fw-bold">2025</span>
                       <p className="text-nb-muted small mt-1 mb-0">CertNexus / Pearson VUE</p>
                     </div>
-                    <i className="fa-solid fa-qrcode fa-2x text-nb-dark opacity-50" title="Verify Authenticity"></i>
+                    <i className="fa-solid fa-qrcode fa-2x text-nb-dark opacity-50" aria-hidden="true" title="Verify Authenticity"></i>
                   </div>
                 </motion.div>
               </a>
@@ -203,11 +205,11 @@ const About = () => {
                 <motion.div variants={itemVariants} whileHover={{ scale: 1.02, rotate: 1, x: 5, backgroundColor: 'var(--nb-surface)' }} className="education-item mb-3 ps-3 py-2 rounded" style={{ borderLeft: '4px solid var(--nb-accent)', cursor: 'pointer' }}>
                   <div className="d-flex justify-content-between align-items-center pe-3">
                     <div>
-                      <h6 className="text-nb-dark mb-0 fw-bold">IC3 GS6 LEVEL 1</h6>
+                      <h4 className="h6 text-nb-dark mb-0 fw-bold">IC3 GS6 LEVEL 1</h4>
                       <span className="text-accent small fw-bold">2024</span>
                       <p className="text-nb-muted small mt-1 mb-0">Certiport / Pearson VUE</p>
                     </div>
-                    <i className="fa-solid fa-qrcode fa-2x text-nb-dark opacity-50" title="Verify Authenticity"></i>
+                    <i className="fa-solid fa-qrcode fa-2x text-nb-dark opacity-50" aria-hidden="true" title="Verify Authenticity"></i>
                   </div>
                 </motion.div>
               </a>
@@ -216,11 +218,11 @@ const About = () => {
                 <motion.div variants={itemVariants} whileHover={{ scale: 1.02, rotate: -1, x: 5, backgroundColor: 'var(--nb-surface)' }} className="education-item mb-3 ps-3 py-2 rounded" style={{ borderLeft: '4px solid var(--nb-accent)', cursor: 'pointer' }}>
                   <div className="d-flex justify-content-between align-items-center pe-3">
                     <div>
-                      <h6 className="text-nb-dark mb-0 fw-bold">TOEIC Listening and Reading (Score: 550)</h6>
+                      <h4 className="h6 text-nb-dark mb-0 fw-bold">TOEIC Listening and Reading (Score: 550)</h4>
                       <span className="text-accent small fw-bold">2023</span>
                       <p className="text-nb-muted small mt-1 mb-0">INSTIKI / ETS</p>
                     </div>
-                    <i className="fa-solid fa-qrcode fa-2x text-nb-dark opacity-50" title="Verify Authenticity"></i>
+                    <i className="fa-solid fa-qrcode fa-2x text-nb-dark opacity-50" aria-hidden="true" title="Verify Authenticity"></i>
                   </div>
                 </motion.div>
               </a>
@@ -253,7 +255,7 @@ const About = () => {
             <div className="col-lg-6">
               <motion.h2
                 variants={itemVariants}
-                initial="hidden"
+                initial={skipMotion ? false : "hidden"}
                 whileInView="visible"
                 viewport={{ once: true, margin: "-50px" }}
                 className="section-title"
@@ -262,7 +264,7 @@ const About = () => {
               </motion.h2>
               <motion.div
                 variants={itemVariants}
-                initial="hidden"
+                initial={skipMotion ? false : "hidden"}
                 whileInView="visible"
                 viewport={{ once: true, margin: "-50px" }}
                 whileHover={{ scale: 1.02, rotate: 1, y: -4, boxShadow: '3px 3px 0px var(--nb-dark)' }}
@@ -270,7 +272,7 @@ const About = () => {
                 style={{ background: 'var(--nb-surface)', border: 'var(--nb-border)', boxShadow: 'var(--nb-shadow)', transition: 'box-shadow 0.2s', cursor: 'pointer' }}
               >
                 <div className="d-flex justify-content-between align-items-center mb-2">
-                  <h5 className="text-nb-dark fw-bold mb-0">Game Developer Intern</h5>
+                  <h3 className="h5 text-nb-dark fw-bold mb-0">Game Developer Intern</h3>
                   <span className="badge bg-nb-yellow text-dark fw-bold" style={{ backgroundColor: 'var(--nb-yellow)' }}>2024</span>
                 </div>
                 <p className="text-accent fw-bold mb-3">Hat and Cat Studio</p>
@@ -282,7 +284,7 @@ const About = () => {
 
               <motion.div
                 variants={itemVariants}
-                initial="hidden"
+                initial={skipMotion ? false : "hidden"}
                 whileInView="visible"
                 viewport={{ once: true, margin: "-50px" }}
                 whileHover={{ scale: 1.02, rotate: -1, y: -4, boxShadow: '3px 3px 0px var(--nb-dark)' }}
@@ -290,7 +292,7 @@ const About = () => {
                 style={{ background: 'var(--nb-surface)', border: 'var(--nb-border)', boxShadow: 'var(--nb-shadow)', transition: 'box-shadow 0.2s', cursor: 'pointer' }}
               >
                 <div className="d-flex justify-content-between align-items-center mb-2">
-                  <h5 className="text-nb-dark fw-bold mb-0">Full Stack Web Developer</h5>
+                  <h3 className="h5 text-nb-dark fw-bold mb-0">Full Stack Web Developer</h3>
                   <span className="badge bg-nb-pink text-dark fw-bold" style={{ backgroundColor: 'var(--nb-pink)' }}>2025</span>
                 </div>
                 <p className="text-accent fw-bold mb-3">{t('Undergraduate Thesis - INSTIKI', 'Skripsi - INSTIKI')}</p>
@@ -300,7 +302,7 @@ const About = () => {
               </motion.div>
               <motion.div
                 variants={itemVariants}
-                initial="hidden"
+                initial={skipMotion ? false : "hidden"}
                 whileInView="visible"
                 viewport={{ once: true, margin: "-50px" }}
                 whileHover={{ scale: 1.02, rotate: -0.5, y: -4, boxShadow: '3px 3px 0px var(--nb-dark)' }}
@@ -308,7 +310,7 @@ const About = () => {
                 style={{ background: 'var(--nb-surface)', border: 'var(--nb-border)', boxShadow: 'var(--nb-shadow)', transition: 'box-shadow 0.2s', cursor: 'pointer' }}
               >
                 <div className="d-flex justify-content-between align-items-center mb-2">
-                  <h5 className="text-nb-dark fw-bold mb-0">AI Chatbots Integration Intern</h5>
+                  <h3 className="h5 text-nb-dark fw-bold mb-0">AI Chatbots Integration Intern</h3>
                   <span className="badge bg-nb-cyan text-dark fw-bold" style={{ backgroundColor: 'var(--nb-cyan)' }}>2026</span>
                 </div>
                 <p className="text-accent fw-bold mb-3">PT JinomNetwork (Jinom AI)</p>
@@ -324,7 +326,7 @@ const About = () => {
 
               <motion.div
                 variants={itemVariants}
-                initial="hidden"
+                initial={skipMotion ? false : "hidden"}
                 whileInView="visible"
                 viewport={{ once: true, margin: "-50px" }}
                 whileHover={{ scale: 1.02, rotate: 0.5, y: -4, boxShadow: '3px 3px 0px var(--nb-dark)' }}
@@ -332,7 +334,7 @@ const About = () => {
                 style={{ background: 'var(--nb-surface)', border: 'var(--nb-border)', boxShadow: 'var(--nb-shadow)', transition: 'box-shadow 0.2s', cursor: 'pointer' }}
               >
                 <div className="d-flex justify-content-between align-items-center mb-2">
-                  <h5 className="text-nb-dark fw-bold mb-0">HRIS Developer Intern</h5>
+                  <h3 className="h5 text-nb-dark fw-bold mb-0">HRIS Developer Intern</h3>
                   <span className="badge bg-nb-pink text-dark fw-bold" style={{ backgroundColor: 'var(--nb-pink)' }}>2026</span>
                 </div>
                 <p className="text-accent fw-bold mb-3">PT JinomNetwork (HR Jinom)</p>
@@ -346,7 +348,7 @@ const About = () => {
 
               <motion.div
                 variants={itemVariants}
-                initial="hidden"
+                initial={skipMotion ? false : "hidden"}
                 whileInView="visible"
                 viewport={{ once: true, margin: "-50px" }}
                 whileHover={{ scale: 1.02, rotate: -0.5, y: -4, boxShadow: '3px 3px 0px var(--nb-dark)' }}
@@ -354,7 +356,7 @@ const About = () => {
                 style={{ background: 'var(--nb-surface)', border: 'var(--nb-border)', boxShadow: 'var(--nb-shadow)', transition: 'box-shadow 0.2s', cursor: 'pointer' }}
               >
                 <div className="d-flex justify-content-between align-items-center mb-2">
-                  <h5 className="text-nb-dark fw-bold mb-0">Full-Stack Web Developer Intern</h5>
+                  <h3 className="h5 text-nb-dark fw-bold mb-0">Full-Stack Web Developer Intern</h3>
                   <span className="badge bg-nb-yellow text-dark fw-bold" style={{ backgroundColor: 'var(--nb-yellow)' }}>2026</span>
                 </div>
                 <p className="text-accent fw-bold mb-3">PT JinomNetwork (Jinom.net CMS)</p>
@@ -371,7 +373,7 @@ const About = () => {
               <motion.div variants={itemVariants} className="mt-5 pt-3 text-center d-block d-lg-none">
                 <motion.a
                   href={resumeFile}
-                  download="Resume-PutuAgusPranaDhivaSatvika.pdf.pdf"
+                  download="Resume - Putu Agus Prana Dhiva Satvika.pdf"
                   className="btn-nb-primary d-inline-flex align-items-center gap-2 fw-bold w-100 justify-content-center"
                   style={{ padding: '1rem', textDecoration: 'none', border: 'var(--nb-border)', boxShadow: 'var(--nb-shadow)', backgroundColor: 'var(--nb-accent)', color: '#1a1a2e', borderRadius: '8px' }}
                   whileHover={{ scale: 1.01, y: -2, boxShadow: '3px 3px 0px var(--nb-dark)' }}

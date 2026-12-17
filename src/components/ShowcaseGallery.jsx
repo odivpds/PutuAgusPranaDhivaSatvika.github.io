@@ -24,6 +24,7 @@ import { projectsData } from '../data/projectsData';
 import { useTheme } from '../context/ThemeContext';
 import { useAudio } from '../context/AudioContext';
 import { useLanguage } from '../context/LanguageContext';
+import { isCrawlerBot, shouldSkipMotion } from '../utils/seoRuntime';
 
 const SLOT_COUNT = 12;
 const CYLINDER_RADIUS = 5.2;
@@ -529,7 +530,7 @@ const CurvedCarouselScene = ({
   );
 };
 
-const ShowcaseFallback = ({ isDark, hoveredIdx, onHoverIdx, onSelect }) => (
+const ShowcaseFallback = ({ isDark, hoveredIdx, onHoverIdx, playClickSFX }) => (
   <div
     className="w-100 d-flex align-items-start justify-content-start gap-2 px-4 overflow-x-auto"
     style={{ height: '100%', paddingTop: 'clamp(80px, 12vh, 118px)' }}
@@ -538,13 +539,14 @@ const ShowcaseFallback = ({ isDark, hoveredIdx, onHoverIdx, onSelect }) => (
       const hasFocus = hoveredIdx !== null;
       const isFocused = hoveredIdx === idx;
       return (
-        <button
+        <Link
           key={project.slug}
-          type="button"
+          to={`/project/${project.slug}`}
           onMouseEnter={() => onHoverIdx(idx)}
           onMouseLeave={() => onHoverIdx(null)}
-          onClick={() => onSelect(idx, 'mouse')}
-          className="border-0 p-0 flex-shrink-0 text-start"
+          onClick={() => playClickSFX?.()}
+          aria-label={`${project.title} — ${project.category}`}
+          className="text-decoration-none p-0 flex-shrink-0 text-start d-block"
           style={{
             width: 'clamp(300px, 38vw, 520px)',
             background: 'transparent',
@@ -556,7 +558,9 @@ const ShowcaseFallback = ({ isDark, hoveredIdx, onHoverIdx, onSelect }) => (
         >
           <img
             src={project.image}
-            alt={project.title}
+            alt={`${project.title} — ${project.category} by DHIVA`}
+            loading="lazy"
+            decoding="async"
             style={{
               width: '100%',
               height: 'auto',
@@ -566,7 +570,7 @@ const ShowcaseFallback = ({ isDark, hoveredIdx, onHoverIdx, onSelect }) => (
               boxShadow: `1.5px 1.5px 0px ${isDark ? '#000000' : '#1a1a2e'}`
             }}
           />
-        </button>
+        </Link>
       );
     })}
   </div>
@@ -584,9 +588,11 @@ const ShowcaseGallery = ({
   const { t } = useLanguage();
   const navigate = useNavigate();
   const prefersReducedMotion = useReducedMotion();
+  const isBot = isCrawlerBot();
+  const skipMotion = shouldSkipMotion(prefersReducedMotion);
 
   const [initialPhase] = useState(() =>
-    playOpeningIntro && !prefersReducedMotion ? 'typing' : 'ready'
+    playOpeningIntro && !skipMotion ? 'typing' : 'ready'
   );
   const [phase, setPhase] = useState(initialPhase);
 
@@ -970,52 +976,61 @@ const ShowcaseGallery = ({
     >
       {/* 3D Concave Cylindrical Gallery (upper arc + 60fps GPU sliding curtain wipe) */}
       <div style={{ position: 'absolute', inset: 0, zIndex: 4 }}>
-        <CanvasErrorBoundary
-          fallback={
-            <ShowcaseFallback
-              isDark={isDark}
-              hoveredIdx={fallbackHoveredIdx}
-              onHoverIdx={setFallbackHoveredIdx}
-              onSelect={(idx) => openProjectDetail(idx)}
-            />
-          }
-        >
-          <Canvas
-            frameloop={suspended ? 'never' : 'always'}
-            dpr={[1, 2]}
-            onPointerMissed={clearSelectionFocus}
-            gl={{
-              antialias: true,
-              alpha: true,
-              powerPreference: 'high-performance'
-            }}
-            camera={{ position: [0, CAMERA_Y, -2.85], fov: 82, near: 0.1, far: 40 }}
+        {isBot ? (
+          <ShowcaseFallback
+            isDark={isDark}
+            hoveredIdx={fallbackHoveredIdx}
+            onHoverIdx={setFallbackHoveredIdx}
+            playClickSFX={playClickSFX}
+          />
+        ) : (
+          <CanvasErrorBoundary
+            fallback={
+              <ShowcaseFallback
+                isDark={isDark}
+                hoveredIdx={fallbackHoveredIdx}
+                onHoverIdx={setFallbackHoveredIdx}
+                playClickSFX={playClickSFX}
+              />
+            }
           >
-            <CurvedCarouselScene
-              isDark={isDark}
-              phase={phase}
-              isInteractiveRef={isInteractiveRef}
-              hoveredSlot={isInteractive ? hoveredSlot : null}
-              activeSlot={isInteractive ? activeSlot : null}
-              currentRotationRef={currentRotationRef}
-              angularVelocityRef={angularVelocityRef}
-              dragPendingDeltaRef={dragPendingDeltaRef}
-              dragReleaseVelRef={dragReleaseVelRef}
-              lastDragMoveTimeRef={lastDragMoveTimeRef}
-              unfurlActiveRef={unfurlActiveRef}
-              isDraggingRef={isDraggingRef}
-              hasDraggedRef={hasDraggedRef}
-              hasInteractedRef={hasInteractedRef}
-              prefersReducedMotion={prefersReducedMotion}
-              onHoverEnter={handleHoverEnter}
-              onHoverLeave={handleHoverLeave}
-              onSelectProject={handleSelectProject}
-              onCenterProjectChange={setCenterProjectIdx}
-            />
-          </Canvas>
-        </CanvasErrorBoundary>
+            <Canvas
+              frameloop={suspended ? 'never' : 'always'}
+              dpr={[1, 2]}
+              onPointerMissed={clearSelectionFocus}
+              gl={{
+                antialias: true,
+                alpha: true,
+                powerPreference: 'high-performance'
+              }}
+              camera={{ position: [0, CAMERA_Y, -2.85], fov: 82, near: 0.1, far: 40 }}
+            >
+              <CurvedCarouselScene
+                isDark={isDark}
+                phase={phase}
+                isInteractiveRef={isInteractiveRef}
+                hoveredSlot={isInteractive ? hoveredSlot : null}
+                activeSlot={isInteractive ? activeSlot : null}
+                currentRotationRef={currentRotationRef}
+                angularVelocityRef={angularVelocityRef}
+                dragPendingDeltaRef={dragPendingDeltaRef}
+                dragReleaseVelRef={dragReleaseVelRef}
+                lastDragMoveTimeRef={lastDragMoveTimeRef}
+                unfurlActiveRef={unfurlActiveRef}
+                isDraggingRef={isDraggingRef}
+                hasDraggedRef={hasDraggedRef}
+                hasInteractedRef={hasInteractedRef}
+                prefersReducedMotion={skipMotion}
+                onHoverEnter={handleHoverEnter}
+                onHoverLeave={handleHoverLeave}
+                onSelectProject={handleSelectProject}
+                onCenterProjectChange={setCenterProjectIdx}
+              />
+            </Canvas>
+          </CanvasErrorBoundary>
+        )}
 
-        {phase !== 'ready' && !prefersReducedMotion && (
+        {phase !== 'ready' && !skipMotion && (
           <MotionDiv
             aria-hidden="true"
             style={{

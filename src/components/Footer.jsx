@@ -32,7 +32,7 @@ const Footer = () => {
 
           {/* Quick Links */}
           <div className="col-lg-2 col-md-6 col-6">
-            <h6 className="footer-heading text-nb-dark">{t('Navigation', 'Navigasi')}</h6>
+            <h2 className="footer-heading text-nb-dark">{t('Navigation', 'Navigasi')}</h2>
             <ul className="footer-links">
               <li><Link to="/" onClick={() => playClickSFX()} className="text-nb-muted fw-bold">Showcase</Link></li>
               <li><Link to="/home" onClick={() => playClickSFX()} className="text-nb-muted fw-bold">Home</Link></li>
@@ -44,7 +44,7 @@ const Footer = () => {
 
           {/* Services */}
           <div className="col-lg-3 col-md-6 col-6">
-            <h6 className="footer-heading text-nb-dark">{t('Services', 'Layanan')}</h6>
+            <h2 className="footer-heading text-nb-dark">{t('Services', 'Layanan')}</h2>
             <ul className="footer-links">
               <li><Link to="/home#contact" onClick={() => playClickSFX()} className="text-nb-muted fw-bold">Landing Page</Link></li>
               <li><Link to="/home#contact" onClick={() => playClickSFX()} className="text-nb-muted fw-bold">Company Profile</Link></li>
@@ -55,7 +55,7 @@ const Footer = () => {
 
           {/* Contact Info */}
           <div className="col-lg-3 col-md-6">
-            <h6 className="footer-heading text-nb-dark">{t('Contact', 'Kontak')}</h6>
+            <h2 className="footer-heading text-nb-dark">{t('Contact', 'Kontak')}</h2>
             <ul className="footer-contact list-unstyled">
               <li className="mb-2">
                 <i className="fas fa-envelope me-2 text-accent"></i>

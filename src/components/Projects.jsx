@@ -6,6 +6,7 @@ const MotionDiv = motion.div;
 import { useTheme } from '../context/ThemeContext';
 import { useAudio } from '../context/AudioContext';
 import { useLanguage } from '../context/LanguageContext';
+import { shouldSkipMotion } from '../utils/seoRuntime';
 import ProjectsDoodles from './ProjectsDoodles';
 import { projectsData, getLocalizedProject } from '../data/projectsData';
 
@@ -124,7 +125,7 @@ const AbstractProjectCard = React.memo(({
     <>
       <img
         src={image}
-        alt={title}
+        alt={`${title} — ${project.category} project preview by DHIVA`}
         loading="lazy"
         decoding="async"
         style={{
@@ -254,9 +255,9 @@ AbstractProjectCard.displayName = 'AbstractProjectCard';
 const Projects = () => {
   const { isDark } = useTheme();
   const { playClickSFX } = useAudio();
-  const { lang } = useLanguage();
+  const { lang, t } = useLanguage();
   const mode = useViewportMode();
-  const prefersReducedMotion = useReducedMotion();
+  const prefersReducedMotion = shouldSkipMotion(useReducedMotion());
 
   const sectionRef = useRef(null);
   const { scrollYProgress } = useScroll({
@@ -320,6 +321,7 @@ const Projects = () => {
       />
 
       <div className="w-100 px-2 px-md-4 position-relative" style={{ zIndex: 2 }}>
+        <h2 className="visually-hidden">{t('Featured Projects', 'Proyek Pilihan')}</h2>
         {/* Abstract Asymmetric Editorial Grid with Scroll Parallax */}
         <div style={gridStyle}>
           {projectsData.map((rawProject, index) => {

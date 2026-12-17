@@ -1,19 +1,21 @@
 import React from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 
 const MotionDiv = motion.div;
 import { projectsData, getProjectBySlug, getLocalizedProject } from '../data/projectsData';
 import { useTheme } from '../context/ThemeContext';
 import { useAudio } from '../context/AudioContext';
 import { useLanguage } from '../context/LanguageContext';
+import { shouldSkipMotion } from '../utils/seoRuntime';
 
 const ProjectDetail = ({ slugOverride }) => {
   const { slug: paramSlug } = useParams();
-  const slug = slugOverride || paramSlug;
+  const slug = (slugOverride || paramSlug || '').replace(/\/+$/, '');
   const { isDark } = useTheme();
   const { playClickSFX } = useAudio();
   const { lang, t } = useLanguage();
+  const skipMotion = shouldSkipMotion(useReducedMotion());
 
   const currentIndex = projectsData.findIndex((item) => item.slug === slug);
   const rawProject = currentIndex >= 0 ? projectsData[currentIndex] : getProjectBySlug(slug);
@@ -21,7 +23,7 @@ const ProjectDetail = ({ slugOverride }) => {
 
   if (!project) {
     return (
-      <section
+      <main
         className="section-padding"
         style={{ minHeight: '80vh', paddingTop: '130px', backgroundColor: 'var(--nb-bg)' }}
       >
@@ -39,7 +41,7 @@ const ProjectDetail = ({ slugOverride }) => {
             {t('Back to Showcase', 'Kembali ke Showcase')}
           </Link>
         </div>
-      </section>
+      </main>
     );
   }
 
@@ -58,7 +60,7 @@ const ProjectDetail = ({ slugOverride }) => {
   const cardShadow = isDark ? '2px 2px 0px #1a1a26' : '2px 2px 0px #1a1a2e';
 
   return (
-    <section
+    <main
       style={{
         minHeight: '100vh',
         paddingTop: '108px',
@@ -69,18 +71,18 @@ const ProjectDetail = ({ slugOverride }) => {
       <div key={slug} className="container" style={{ maxWidth: '1060px' }}>
         {/* Back Breadcrumb Row */}
         <MotionDiv
-          initial={{ opacity: 0, y: 12 }}
+          initial={skipMotion ? false : { opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.35 }}
+          transition={{ duration: skipMotion ? 0 : 0.35 }}
           className="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4"
         >
         </MotionDiv>
 
         {/* Project Hero Header */}
         <MotionDiv
-          initial={{ opacity: 0, y: 18 }}
+          initial={skipMotion ? false : { opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45 }}
+          transition={{ duration: skipMotion ? 0 : 0.45 }}
           className="mb-4 mb-md-5"
         >
           <div className="d-flex flex-wrap align-items-center gap-2 mb-3">
@@ -161,9 +163,9 @@ const ProjectDetail = ({ slugOverride }) => {
 
         {/* Full Website Preview Frame */}
         <MotionDiv
-          initial={{ opacity: 0, y: 20 }}
+          initial={skipMotion ? false : { opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.08 }}
+          transition={{ duration: skipMotion ? 0 : 0.5, delay: skipMotion ? 0 : 0.08 }}
           className="mb-5 overflow-hidden"
           style={{
             background: surfaceBg,
@@ -174,16 +176,18 @@ const ProjectDetail = ({ slugOverride }) => {
         >
           <img
             src={project.image}
-            alt={project.title}
+            alt={`${project.title} — ${project.category} full website preview by DHIVA`}
+            fetchPriority="high"
+            decoding="async"
             style={{ width: '100%', height: 'auto', display: 'block' }}
           />
         </MotionDiv>
 
         {/* Description & Highlights Grid */}
         <MotionDiv
-          initial={{ opacity: 0, y: 18 }}
+          initial={skipMotion ? false : { opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45, delay: 0.14 }}
+          transition={{ duration: skipMotion ? 0 : 0.45, delay: skipMotion ? 0 : 0.14 }}
           className="row g-4 mb-5"
         >
           <div className="col-lg-7">
@@ -332,7 +336,7 @@ const ProjectDetail = ({ slugOverride }) => {
           </Link>
         </div>
       </div>
-    </section>
+    </main>
   );
 };
 

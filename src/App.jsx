@@ -10,6 +10,7 @@ import { useAudio } from './context/AudioContext';
 import { useTheme } from './context/ThemeContext';
 import { useLanguage } from './context/LanguageContext';
 import useWeightedScroll from './hooks/useWeightedScroll';
+import { applyDocumentSeo, shouldSkipMotion } from './utils/seoRuntime';
 
 let hasCompletedOpeningIntro = false;
 
@@ -31,10 +32,16 @@ const PROJECT_SWITCH_DELAY_MS = 130;
 
 const CONTENT_SLOTS = ['home', 'project-a', 'project-b'];
 
+const normalizePath = (pathname) => {
+  if (!pathname || pathname === '/') return '/';
+  return pathname.replace(/\/+$/, '') || '/';
+};
+
 const getRouteKey = (pathname) => {
-  if (pathname === '/') return 'showcase';
-  if (pathname === '/home') return 'home';
-  if (pathname.startsWith('/project/')) return 'project';
+  const normalized = normalizePath(pathname);
+  if (normalized === '/') return 'showcase';
+  if (normalized === '/home') return 'home';
+  if (normalized.startsWith('/project/')) return 'project';
   return 'unknown';
 };
 
@@ -88,7 +95,8 @@ const renderSlotContent = (slotKey, routePath, deferHomeBelowFold) => {
     );
   }
   if (slotKey === 'project-a' || slotKey === 'project-b') {
-    const slug = routePath.startsWith('/project/') ? routePath.slice('/project/'.length) : '';
+    const normalized = normalizePath(routePath);
+    const slug = normalized.startsWith('/project/') ? normalized.slice('/project/'.length) : '';
     return (
       <>
         <ProjectDetail slugOverride={slug} />
@@ -115,21 +123,25 @@ const EMPTY_TRANSITION = {
 const AppContent = () => {
   const { playClickSFX } = useAudio();
   const { isDark } = useTheme();
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
   const prefersReducedMotion = useReducedMotion();
+  const skipMotion = shouldSkipMotion(prefersReducedMotion);
   const location = useLocation();
+  const normalizedPathname = normalizePath(location.pathname);
 
   const isShowcaseRoute =
-    location.pathname === '/' && !['#home', '#about', '#projects', '#contact'].includes(location.hash);
-  const currentKey = getRouteKey(location.pathname);
+    normalizedPathname === '/' && !['#home', '#about', '#projects', '#contact'].includes(location.hash);
+  const currentKey = getRouteKey(normalizedPathname);
 
   const [showcaseNavVisible, setShowcaseNavVisible] = useState(() => {
     if (hasCompletedOpeningIntro) return true;
-    if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      return true;
-    }
+    if (shouldSkipMotion(false)) return true;
     return false;
   });
+
+  useEffect(() => {
+    applyDocumentSeo(normalizedPathname, lang);
+  }, [normalizedPathname, lang]);
 
   const [hasWarmShowcase, setHasWarmShowcase] = useState(() => isShowcaseRoute);
   const [activeProjectSlot, setActiveProjectSlot] = useState('project-a');
@@ -153,7 +165,7 @@ const AppContent = () => {
   const currentSlot = getSlotForKey(currentKey, activeProjectSlot);
   const isTransitionActive =
     transitionState.active &&
-    !prefersReducedMotion &&
+    !skipMotion &&
     (currentSlot === transitionState.baseSlot || currentSlot === transitionState.coverSlot);
 
   const isVerticalTransition = isTransitionActive && transitionState.axis === 'vertical';
@@ -162,7 +174,7 @@ const AppContent = () => {
   const keepShowcaseMounted =
     isShowcaseVisible || (hasWarmShowcase && currentKey !== 'unknown');
 
-  useWeightedScroll(!isShowcaseRoute && !isTransitionActive);
+  useWeightedScroll(!isShowcaseRoute && !isTransitionActive && !skipMotion);
 
   useEffect(() => {
     document.body.classList.remove('locked');
@@ -501,6 +513,8 @@ const AppContent = () => {
       <div id="main-content" style={{ position: 'relative' }}>
         {keepShowcaseMounted && (
           <div
+            aria-hidden={!isShowcaseVisible}
+            inert={!isShowcaseVisible}
             style={{
               position: 'fixed',
               inset: 0,

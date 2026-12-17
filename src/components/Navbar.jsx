@@ -11,6 +11,7 @@ const SHOW_THEME_TOGGLE = false;
 import { useAudio } from '../context/AudioContext';
 import { useTheme } from '../context/ThemeContext';
 import { useLanguage } from '../context/LanguageContext';
+import { shouldSkipMotion } from '../utils/seoRuntime';
 
 const showcaseNavLinks = [
   { label: 'Home', to: '/home', hash: 'home', variant: 'showcase-cta' }
@@ -39,10 +40,12 @@ const Navbar = ({
   const { playClickSFX } = useAudio();
   const { isDark, toggleTheme } = useTheme();
   const { lang, toggleLang, t } = useLanguage();
-  const prefersReducedMotion = useReducedMotion();
+  const prefersReducedMotion = shouldSkipMotion(useReducedMotion());
   const location = useLocation();
+  const normalizedPathname =
+    location.pathname.length > 1 ? location.pathname.replace(/\/+$/, '') : location.pathname;
 
-  const currentRouteKey = `${location.pathname}${location.hash}`;
+  const currentRouteKey = `${normalizedPathname}${location.hash}`;
   const mobileOpen = openMenuRouteKey === currentRouteKey;
   const setMobileOpen = (next) => {
     setOpenMenuRouteKey((prev) => {
@@ -52,8 +55,8 @@ const Navbar = ({
     });
   };
 
-  const isShowcase = location.pathname === '/';
-  const isHomeRoute = location.pathname === '/home';
+  const isShowcase = normalizedPathname === '/';
+  const isHomeRoute = normalizedPathname === '/home';
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 24);
@@ -121,7 +124,7 @@ const Navbar = ({
 
   const isActiveLink = (item) => {
     if (item.external) return false;
-    if (item.match) return item.match(location.pathname);
+    if (item.match) return item.match(normalizedPathname);
     if (item.hash && isHomeRoute) {
       return resolvedHomeHash === `#${item.hash}`;
     }
@@ -435,7 +438,7 @@ const Navbar = ({
 
         {/* Right: Desktop Nav Links (persistent dual-track directional slide) */}
         <nav
-          aria-label="Navigasi utama"
+          aria-label={t('Main navigation', 'Navigasi utama')}
           className="d-none d-lg-flex align-items-center"
           style={{ gap: '14px', flexShrink: 0 }}
         >

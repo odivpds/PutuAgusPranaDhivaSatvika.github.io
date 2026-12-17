@@ -21,10 +21,6 @@ export const LanguageProvider = ({ children }) => {
 
   useEffect(() => {
     document.documentElement.setAttribute('lang', lang);
-    document.title =
-      lang === 'en'
-        ? 'DHIVA | Fullstack Web Developer Portfolio'
-        : 'DHIVA | Portfolio Fullstack Web Developer';
     try {
       localStorage.setItem('portfolio-lang', lang);
     } catch {

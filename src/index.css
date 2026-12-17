@@ -227,7 +227,8 @@ ul.text-nb-dark.small {
 
 /* ===== HERO SECTION ===== */
 .hero-section {
-  height: 100vh;
+  height: min(100vh, 960px);
+  max-height: 960px;
   position: relative;
   overflow: hidden;
   display: flex;
@@ -1695,6 +1696,25 @@ ul.text-white {
   font-size: 1rem;
   width: 20px;
   text-align: center;
+}
+
+/* Googlebot & Reduced-Motion Render Safety */
+html.seo-bot .reveal,
+html.seo-bot [data-seo-reveal] {
+  opacity: 1 !important;
+  transform: none !important;
+  animation: none !important;
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal,
+  [data-seo-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+    transition: none !important;
+  }
 }
 
 /* Mobile kebab positioning */
