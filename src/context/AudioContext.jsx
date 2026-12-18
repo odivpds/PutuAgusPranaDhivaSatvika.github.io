@@ -1,17 +1,10 @@
-import React, { createContext, useContext, useEffect, useRef } from 'react';
-import clickAudio from '../assets/click.mp3';
+import React, { createContext, useContext, useEffect } from 'react';
 
 const AudioContext = createContext(null);
 
 export const AudioProvider = ({ children }) => {
-  const clickSFXRef = useRef(null);
-  const swooshSFXRef = useRef(null);
-
-  // Initialize SFX Audio Objects and clean up legacy music local storage
+  // Clean up legacy music local storage
   useEffect(() => {
-    clickSFXRef.current = new Audio(clickAudio);
-    swooshSFXRef.current = new Audio(clickAudio);
-
     try {
       localStorage.removeItem('musicWasPlaying');
       localStorage.removeItem('musicCurrentTime');
@@ -20,25 +13,11 @@ export const AudioProvider = ({ children }) => {
     }
   }, []);
 
-  const playClickSFX = (volume = 0.4) => {
-    if (clickSFXRef.current) {
-      clickSFXRef.current.currentTime = 0;
-      clickSFXRef.current.volume = volume;
-      clickSFXRef.current.play().catch(() => {});
-    }
-  };
+  const playClickSFX = () => {};
 
-  const playSwooshSFX = (volume = 0.6) => {
-    if (swooshSFXRef.current) {
-      swooshSFXRef.current.currentTime = 0;
-      swooshSFXRef.current.volume = volume;
-      swooshSFXRef.current.play().catch(() => {});
-    }
-  };
+  const playSwooshSFX = () => {};
 
-  const startExperience = () => {
-    playSwooshSFX();
-  };
+  const startExperience = () => {};
 
   return (
     <AudioContext.Provider value={{
@@ -53,4 +32,5 @@ export const AudioProvider = ({ children }) => {
   );
 };
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const useAudio = () => useContext(AudioContext);

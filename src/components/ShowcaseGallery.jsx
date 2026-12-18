@@ -195,11 +195,11 @@ const CurvedPanel = ({
       uBowlLift: { value: BOWL_LIFT },
       uSaturation: { value: 1.0 },
       uFade: { value: 0.0 },
-      uFadeColor: { value: new THREE.Color(isDark ? '#101018' : '#fdfaf6') },
-      uBorderColor: { value: new THREE.Color(isDark ? '#3e3e54' : '#1a1a2e') },
-      uAccentBorderColor: { value: new THREE.Color('#FF6B35') },
+      uFadeColor: { value: new THREE.Color(isDark ? '#0b0b0b' : '#f7f6f3') },
+      uBorderColor: { value: new THREE.Color(isDark ? '#2a2a2a' : '#d6d4ce') },
+      uAccentBorderColor: { value: new THREE.Color(isDark ? '#f2f1ed' : '#111111') },
       uHoverMix: { value: 0.0 },
-      uBorderOpacity: { value: isDark ? 0.78 : 0.54 },
+      uBorderOpacity: { value: isDark ? 0.34 : 0.28 },
       uOpacity: { value: 1.0 },
       uLoaded: { value: 0.0 }
     }),
@@ -209,9 +209,9 @@ const CurvedPanel = ({
 
   useEffect(() => {
     if (!materialRef.current) return;
-    materialRef.current.uniforms.uFadeColor.value.set(isDark ? '#101018' : '#fdfaf6');
-    materialRef.current.uniforms.uBorderColor.value.set(isDark ? '#3e3e54' : '#1a1a2e');
-    materialRef.current.uniforms.uBorderOpacity.value = isDark ? 0.78 : 0.54;
+    materialRef.current.uniforms.uFadeColor.value.set(isDark ? '#0b0b0b' : '#f7f6f3');
+    materialRef.current.uniforms.uBorderColor.value.set(isDark ? '#2a2a2a' : '#d6d4ce');
+    materialRef.current.uniforms.uBorderOpacity.value = isDark ? 0.34 : 0.28;
   }, [isDark]);
 
   useFrame(({ camera }, delta) => {
@@ -565,9 +565,9 @@ const ShowcaseFallback = ({ isDark, hoveredIdx, onHoverIdx, playClickSFX }) => (
               width: '100%',
               height: 'auto',
               display: 'block',
-              borderRadius: '10px',
-              border: `1.5px solid ${isDark ? '#3e3e54' : '#1a1a2e'}`,
-              boxShadow: `1.5px 1.5px 0px ${isDark ? '#000000' : '#1a1a2e'}`
+              borderRadius: '4px',
+              border: `1px solid ${isDark ? 'rgba(255,255,255,0.12)' : 'rgba(17,17,17,0.12)'}`,
+              boxShadow: 'none'
             }}
           />
         </Link>
@@ -948,10 +948,10 @@ const ShowcaseGallery = ({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [centerProjectIdx, hoveredProjectIdx, openProjectDetail]);
 
-  const canvasBg = isDark ? '#000000' : '#fdfaf6';
-  const inkPrimary = isDark ? '#f4f4f6' : '#1a1a2e';
-  const inkMuted = isDark ? '#9a98a8' : '#5a5a72';
-  const subtleBorder = isDark ? '#4a4a62' : '#1a1a2e';
+  const canvasBg = isDark ? '#0b0b0b' : '#f7f6f3';
+  const inkPrimary = isDark ? '#f2f1ed' : '#111111';
+  const inkMuted = isDark ? '#8f8e88' : '#6b6a65';
+  const subtleBorder = isDark ? 'rgba(255, 255, 255, 0.24)' : 'rgba(17, 17, 17, 0.24)';
   const showHeroMeta = phase === 'unfurl' || phase === 'ready';
 
   return (
@@ -1182,8 +1182,9 @@ const ShowcaseGallery = ({
                 fontSize: '0.76rem',
                 fontWeight: 600,
                 letterSpacing: '0.1em',
-                backgroundColor: isDark ? 'rgba(255,255,255,0.03)' : 'rgba(26,26,46,0.025)',
-                transition: 'background-color 0.22s ease, color 0.22s ease'
+                border: `1px solid ${subtleBorder}`,
+                backgroundColor: 'transparent',
+                transition: 'background-color 0.22s ease, color 0.22s ease, border-color 0.22s ease'
               }}
             >
               <span

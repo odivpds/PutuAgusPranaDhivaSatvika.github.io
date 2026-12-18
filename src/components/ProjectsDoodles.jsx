@@ -273,11 +273,7 @@ const DoodleDecoration = ({ frame }) => {
 };
 
 const DoodleStaticItem = ({ item, isDark, spinTransform }) => {
-  const inkColor = item.accent
-    ? 'var(--nb-accent)'
-    : isDark
-    ? '#ffffff'
-    : '#1a1a2e';
+  const inkColor = isDark ? 'rgba(242, 241, 237, 0.7)' : 'rgba(17, 17, 17, 0.65)';
 
   const itemOpacity = item.accent
     ? isDark
@@ -430,7 +426,7 @@ const ProjectsDoodles = React.memo(({ scrollProgress, isDark, prefersReducedMoti
         overflow: 'hidden',
         pointerEvents: 'none',
         contain: 'layout style paint',
-        opacity: isDark ? 0.34 : 0.38,
+        opacity: isDark ? 0.16 : 0.18,
         zIndex: 0
       }}
     >

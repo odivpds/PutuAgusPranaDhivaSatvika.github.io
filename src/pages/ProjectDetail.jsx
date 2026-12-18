@@ -54,10 +54,10 @@ const ProjectDetail = ({ slugOverride }) => {
     lang
   );
 
-  const surfaceBg = isDark ? '#0e0e14' : '#ffffff';
-  const borderHairline = isDark ? 'rgba(255,255,255,0.14)' : 'rgba(26,26,46,0.22)';
-  const subtleBorder = isDark ? 'rgba(255,255,255,0.1)' : 'rgba(26,26,46,0.12)';
-  const cardShadow = isDark ? '2px 2px 0px #1a1a26' : '2px 2px 0px #1a1a2e';
+  const surfaceBg = isDark ? '#121212' : '#ffffff';
+  const borderHairline = isDark ? 'rgba(255,255,255,0.12)' : 'rgba(17,17,17,0.14)';
+  const subtleBorder = isDark ? 'rgba(255,255,255,0.1)' : 'rgba(17,17,17,0.11)';
+  const cardShadow = 'none';
 
   return (
     <main
@@ -88,14 +88,14 @@ const ProjectDetail = ({ slugOverride }) => {
           <div className="d-flex flex-wrap align-items-center gap-2 mb-3">
             <span
               style={{
-                background: 'var(--nb-yellow)',
-                color: '#1a1a2e',
-                border: '1.5px solid #1a1a2e',
-                borderRadius: '6px',
+                background: 'transparent',
+                color: 'var(--nb-dark)',
+                border: `1px solid ${borderHairline}`,
+                borderRadius: '2px',
                 padding: '3px 10px',
-                fontSize: '0.76rem',
-                fontWeight: 700,
-                letterSpacing: '0.04em',
+                fontSize: '0.7rem',
+                fontWeight: 500,
+                letterSpacing: '0.1em',
                 textTransform: 'uppercase'
               }}
             >
@@ -137,24 +137,26 @@ const ProjectDetail = ({ slugOverride }) => {
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => playClickSFX()}
-                className="btn btn-accent fw-bold px-4 py-2 flex-shrink-0"
-                style={{ borderRadius: '8px' }}
+                className="btn btn-accent px-4 py-2 flex-shrink-0"
+                style={{ borderRadius: '2px' }}
               >
                 {t('Visit Website', 'Kunjungi Website')}{' '}
                 <i className="fas fa-arrow-up-right-from-square ms-2" />
               </a>
             ) : (
               <span
-                className="px-3 py-2 fw-bold flex-shrink-0"
+                className="px-3 py-2 flex-shrink-0"
                 style={{
-                  background: surfaceBg,
+                  background: 'transparent',
                   color: 'var(--nb-text-muted)',
-                  border: `1.5px solid ${subtleBorder}`,
-                  borderRadius: '8px',
-                  fontSize: '0.85rem'
+                  border: `1px solid ${subtleBorder}`,
+                  borderRadius: '2px',
+                  fontSize: '0.78rem',
+                  letterSpacing: '0.06em',
+                  textTransform: 'uppercase'
                 }}
               >
-                <i className="fas fa-lock me-2 text-accent" />
+                <i className="fas fa-lock me-2" aria-hidden="true" />
                 {t('Internal Institutional System', 'Sistem Internal Institusi')}
               </span>
             )}
@@ -169,9 +171,9 @@ const ProjectDetail = ({ slugOverride }) => {
           className="mb-5 overflow-hidden"
           style={{
             background: surfaceBg,
-            border: `1.5px solid ${borderHairline}`,
+            border: `1px solid ${borderHairline}`,
             boxShadow: cardShadow,
-            borderRadius: '12px'
+            borderRadius: '3px'
           }}
         >
           <img
@@ -195,8 +197,8 @@ const ProjectDetail = ({ slugOverride }) => {
               className="p-4 h-100"
               style={{
                 background: surfaceBg,
-                border: `1.5px solid ${subtleBorder}`,
-                borderRadius: '12px'
+                border: `1px solid ${subtleBorder}`,
+                borderRadius: '3px'
               }}
             >
               <h2 className="h5 fw-bold text-nb-dark mb-3">
@@ -235,8 +237,8 @@ const ProjectDetail = ({ slugOverride }) => {
               className="p-4 h-100 d-flex flex-column justify-content-between gap-4"
               style={{
                 background: surfaceBg,
-                border: `1.5px solid ${subtleBorder}`,
-                borderRadius: '12px'
+                border: `1px solid ${subtleBorder}`,
+                borderRadius: '3px'
               }}
             >
               <div>
@@ -248,13 +250,13 @@ const ProjectDetail = ({ slugOverride }) => {
                     <span
                       key={tech}
                       style={{
-                        background: isDark ? '#181822' : '#f8f6f2',
+                        background: 'transparent',
                         color: 'var(--nb-dark)',
                         border: `1px solid ${subtleBorder}`,
-                        borderRadius: '6px',
-                        padding: '5px 12px',
-                        fontSize: '0.84rem',
-                        fontWeight: 600
+                        borderRadius: '2px',
+                        padding: '4px 10px',
+                        fontSize: '0.78rem',
+                        fontWeight: 500
                       }}
                     >
                       {tech}
@@ -284,8 +286,8 @@ const ProjectDetail = ({ slugOverride }) => {
               <Link
                 to="/home#contact"
                 onClick={() => playClickSFX()}
-                className="btn btn-outline-accent w-100 fw-bold"
-                style={{ borderRadius: '8px' }}
+                className="btn btn-outline-accent w-100 py-2"
+                style={{ borderRadius: '2px' }}
               >
                 {t('Discuss a Similar Project', 'Diskusi Project Serupa')}{' '}
                 <i className="fas fa-paper-plane ms-2" />
@@ -307,7 +309,7 @@ const ProjectDetail = ({ slugOverride }) => {
             style={{
               background: surfaceBg,
               border: `1px solid ${subtleBorder}`,
-              borderRadius: '10px'
+              borderRadius: '3px'
             }}
           >
             <div className="text-nb-muted small mb-1">
@@ -325,7 +327,7 @@ const ProjectDetail = ({ slugOverride }) => {
             style={{
               background: surfaceBg,
               border: `1px solid ${subtleBorder}`,
-              borderRadius: '10px'
+              borderRadius: '3px'
             }}
           >
             <div className="text-nb-muted small mb-1">

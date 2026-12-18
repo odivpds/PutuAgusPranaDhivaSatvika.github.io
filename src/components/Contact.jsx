@@ -1,15 +1,44 @@
-import React, { useState, useEffect } from 'react';
-import { motion, useReducedMotion, AnimatePresence } from 'framer-motion';
+import React, { useState, useEffect, useRef } from 'react';
+import {
+  motion,
+  useReducedMotion,
+  AnimatePresence,
+  useScroll,
+  useSpring,
+  useTransform
+} from 'framer-motion';
 import { useAudio } from '../context/AudioContext';
 import { useLanguage } from '../context/LanguageContext';
 import { shouldSkipMotion } from '../utils/seoRuntime';
+
+const MotionDiv = motion.div;
+const MotionButton = motion.button;
+const MotionSpan = motion.span;
 
 const Contact = () => {
   const { playClickSFX } = useAudio();
   const { t } = useLanguage();
   const skipMotion = shouldSkipMotion(useReducedMotion());
+  const sectionRef = useRef(null);
   const [loading, setLoading] = useState(false);
   const [status, setStatus] = useState(null);
+
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start end', 'end start']
+  });
+
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 150,
+    damping: 28,
+    mass: 0.35,
+    restDelta: 0.0005
+  });
+
+  // Foreground contact card glides gently while the clipped bottom wordmark rises slower behind it
+  const boxParallaxY = useTransform(smoothProgress, [0, 0.55, 1], [26, 0, -12]);
+  const wordmarkRiseY = useTransform(smoothProgress, [0.05, 0.72, 1], ['86%', '8%', '-10%']);
+  const wordmarkRevealOpacity = useTransform(smoothProgress, [0.05, 0.35, 0.9], [0, 1, 0.85]);
 
   // Efek untuk menghilangkan alert secara otomatis setelah beberapa detik
   useEffect(() => {
@@ -58,88 +87,110 @@ const Contact = () => {
   };
 
   return (
-    <section id="contact" className="section-padding">
+    <section
+      id="contact"
+      ref={sectionRef}
+      className="section-padding contact-parallax-section"
+    >
       <div className="container">
-        <motion.div
-          className="contact-box p-5 rounded-4"
-          style={{ background: 'var(--nb-surface)', border: 'var(--nb-border)', boxShadow: 'var(--nb-shadow)' }}
-          initial={skipMotion ? false : { opacity: 0, y: 80, scale: 0.94 }}
-          whileInView={{ opacity: 1, y: 0, scale: 1 }}
-          viewport={{ once: true, margin: "-50px" }}
-          transition={skipMotion ? { duration: 0 } : { type: "spring", stiffness: 300, damping: 22 }}
+        <MotionDiv
+          style={skipMotion ? undefined : { y: boxParallaxY }}
         >
-          <div className="row align-items-center">
-            <div className="col-lg-5 mb-4 mb-lg-0">
-              <h2 className="text-nb-dark display-6 fw-bold">{t("Let's Collaborate", 'Mari Berkolaborasi')}</h2>
-              <p className="text-nb-muted fw-500">
-                {t(
-                  "Have a project idea or need help building a website? I'm ready to help.",
-                  'Punya ide proyek atau butuh bantuan pengembangan web? Saya siap membantu.'
-                )}
-              </p>
+          <MotionDiv
+            className="contact-box p-4 p-md-5"
+            style={{ background: 'var(--nb-surface)', border: '1px solid var(--nb-border-color)', borderRadius: '4px', boxShadow: 'none' }}
+            initial={skipMotion ? false : { opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-50px" }}
+            transition={skipMotion ? { duration: 0 } : { duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <div className="row align-items-center">
+              <div className="col-lg-5 mb-4 mb-lg-0">
+                <h2 className="text-nb-dark display-6">{t("Let's Collaborate", 'Mari Berkolaborasi')}</h2>
+                <p className="text-nb-muted">
+                  {t(
+                    "Have a project idea or need help building a website? I'm ready to help.",
+                    'Punya ide proyek atau butuh bantuan pengembangan web? Saya siap membantu.'
+                  )}
+                </p>
 
-              <div className="mt-4">
-                <div className="d-flex align-items-center mb-3">
-                  <motion.div whileHover={{ scale: 1.15, rotate: 10, y: -3, boxShadow: '2px 2px 0px var(--nb-dark)' }} className="icon-circle me-3" style={{ background: 'var(--nb-yellow)', width: '40px', height: '40px', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: '50%', border: 'var(--nb-border-sm)', cursor: 'pointer' }}>
-                    <i className="fas fa-envelope text-dark"></i>
-                  </motion.div>
-                  <span className="text-nb-dark fw-bold">agusprana31@gmail.com</span>
-                </div>
-                <div className="d-flex align-items-center mb-3">
-                  <motion.div whileHover={{ scale: 1.15, rotate: -10, y: -3, boxShadow: '2px 2px 0px var(--nb-dark)' }} className="icon-circle me-3" style={{ background: 'var(--nb-cyan)', width: '40px', height: '40px', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: '50%', border: 'var(--nb-border-sm)', cursor: 'pointer' }}>
-                    <i className="fab fa-github text-dark"></i>
-                  </motion.div>
-                  <span className="text-nb-dark fw-bold">odivpds</span>
+                <div className="mt-4">
+                  <div className="d-flex align-items-center mb-3">
+                    <MotionDiv whileHover={{ y: -2 }} className="icon-circle me-3" style={{ background: 'transparent', width: '38px', height: '38px', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: '2px', border: '1px solid var(--nb-border-color)' }}>
+                      <i className="fas fa-envelope text-nb-dark" aria-hidden="true"></i>
+                    </MotionDiv>
+                    <span className="text-nb-dark fw-medium text-break">agusprana31@gmail.com</span>
+                  </div>
+                  <div className="d-flex align-items-center mb-3">
+                    <MotionDiv whileHover={{ y: -2 }} className="icon-circle me-3" style={{ background: 'transparent', width: '38px', height: '38px', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: '2px', border: '1px solid var(--nb-border-color)' }}>
+                      <i className="fab fa-github text-nb-dark" aria-hidden="true"></i>
+                    </MotionDiv>
+                    <span className="text-nb-dark fw-medium">odivpds</span>
+                  </div>
                 </div>
               </div>
+
+              <div className="col-lg-7">
+                <AnimatePresence>
+                  {status && (
+                    <MotionDiv
+                      initial={{ opacity: 0, y: -12 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -8 }}
+                      transition={{ duration: 0.25 }}
+                      className={`alert alert-${status.type} fw-medium`}
+                      style={{ border: '1px solid var(--nb-border-color)', borderRadius: '2px', boxShadow: 'none' }}
+                    >
+                      {status.message}
+                    </MotionDiv>
+                  )}
+                </AnimatePresence>
+
+                <form action="https://formsubmit.co/3e133d8a2f9dda6d1550734e0d0a3594" method="POST" onSubmit={handleSubmit}>
+                  <input type="hidden" name="_subject" value="Pesan Baru dari Portfolio!" />
+                  <input type="hidden" name="_template" value="table" />
+                  <input type="hidden" name="_captcha" value="false" />
+                  <input type="hidden" name="_next" value={window.location.href} />
+
+                  <div className="row g-3">
+                    <div className="col-md-6">
+                      <input type="text" name="name" className="form-control" placeholder={t('Your Name', 'Nama Anda')} aria-label={t('Your Name', 'Nama Anda')} required />
+                    </div>
+                    <div className="col-md-6">
+                      <input type="email" name="email" className="form-control" placeholder={t('Your Email', 'Email Anda')} aria-label={t('Your Email', 'Email Anda')} required />
+                    </div>
+                    <div className="col-12">
+                      <textarea name="message" className="form-control" rows="4" placeholder={t('Your Message', 'Pesan Anda')} aria-label={t('Your Message', 'Pesan Anda')} required></textarea>
+                    </div>
+                    <div className="col-12 mt-4">
+                      <MotionButton type="submit" className="btn btn-accent w-100 py-3" disabled={loading} whileTap={{ scale: 0.99 }}>
+                        {loading ? (
+                          <span className="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+                        ) : (
+                          <>{t('Send Message', 'Kirim Pesan')} <i className="fas fa-paper-plane ms-2"></i></>
+                        )}
+                      </MotionButton>
+                    </div>
+                  </div>
+                </form>
+              </div>
             </div>
+          </MotionDiv>
+        </MotionDiv>
+      </div>
 
-            <div className="col-lg-7">
-              <AnimatePresence>
-                {status && (
-                  <motion.div
-                    initial={{ opacity: 0, y: -30, scale: 0.8, rotate: -3 }}
-                    animate={{ opacity: 1, y: 0, scale: 1, rotate: 0 }}
-                    exit={{ opacity: 0, x: 200, scale: 0.5, rotate: 15 }}
-                    transition={{ type: "spring", stiffness: 400, damping: 25 }}
-                    className={`alert alert-${status.type} border-0 fw-bold`}
-                    style={{ border: 'var(--nb-border-sm)', boxShadow: '2px 2px 0px var(--nb-dark)' }}
-                  >
-                    {status.message}
-                  </motion.div>
-                )}
-              </AnimatePresence>
-
-              <form action="https://formsubmit.co/3e133d8a2f9dda6d1550734e0d0a3594" method="POST" onSubmit={handleSubmit}>
-                <input type="hidden" name="_subject" value="Pesan Baru dari Portfolio!" />
-                <input type="hidden" name="_template" value="table" />
-                <input type="hidden" name="_captcha" value="false" />
-                <input type="hidden" name="_next" value={window.location.href} />
-
-                <div className="row g-3">
-                  <div className="col-md-6">
-                    <motion.input type="text" name="name" className="form-control" placeholder={t('Your Name', 'Nama Anda')} aria-label={t('Your Name', 'Nama Anda')} required whileFocus={{ scale: 1.01, x: -2, y: -2, boxShadow: '2.5px 2.5px 0px var(--nb-dark)' }} transition={{ type: 'spring', stiffness: 400 }} />
-                  </div>
-                  <div className="col-md-6">
-                    <motion.input type="email" name="email" className="form-control" placeholder={t('Your Email', 'Email Anda')} aria-label={t('Your Email', 'Email Anda')} required whileFocus={{ scale: 1.01, x: -2, y: -2, boxShadow: '2.5px 2.5px 0px var(--nb-dark)' }} transition={{ type: 'spring', stiffness: 400 }} />
-                  </div>
-                  <div className="col-12">
-                    <motion.textarea name="message" className="form-control" rows="4" placeholder={t('Your Message', 'Pesan Anda')} aria-label={t('Your Message', 'Pesan Anda')} required whileFocus={{ scale: 1.01, x: -2, y: -2, boxShadow: '2.5px 2.5px 0px var(--nb-dark)' }} transition={{ type: 'spring', stiffness: 400 }}></motion.textarea>
-                  </div>
-                  <div className="col-12 mt-4">
-                    <motion.button type="submit" className="btn btn-accent w-100 fw-bold py-3 text-uppercase" disabled={loading} whileHover={{ x: 1, y: 1, boxShadow: '1px 1px 0px var(--nb-dark)' }} whileTap={{ scale: 0.99, x: 2, y: 2, boxShadow: '0px 0px 0px var(--nb-dark)' }}>
-                      {loading ? (
-                        <span className="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
-                      ) : (
-                        <>{t('Send Message', 'Kirim Pesan')} <i className="fas fa-paper-plane ms-2"></i></>
-                      )}
-                    </motion.button>
-                  </div>
-                </div>
-              </form>
-            </div>
-          </div>
-        </motion.div>
+      {/* Parallax Wordmark Rise behind the lower baseline of Contact */}
+      <div className="contact-wordmark-stage" aria-hidden="true">
+        <MotionDiv
+          style={skipMotion ? undefined : { opacity: wordmarkRevealOpacity }}
+        >
+          <MotionSpan
+            className="contact-wordmark-text"
+            style={skipMotion ? undefined : { y: wordmarkRiseY }}
+          >
+            LET'S CONNECT
+          </MotionSpan>
+        </MotionDiv>
       </div>
     </section>
   );

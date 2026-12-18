@@ -99,23 +99,23 @@ const Navbar = ({
     toggleTheme();
   };
 
-  const inkPrimary = isDark ? '#f4f4f6' : '#1a1a2e';
-  const inkMuted = isDark ? '#9a98a8' : '#5a5a72';
-  const subtleBorder = isDark ? '#323244' : '#1a1a2e';
-  const microShadow = isDark ? '1px 1px 0px #000000' : '1px 1px 0px #1a1a2e';
-  const pillSurface = isDark ? '#14141c' : '#ffffff';
-  const activePillBg = isDark ? 'rgba(255, 107, 53, 0.16)' : '#fff3b0';
+  const inkPrimary = isDark ? '#f2f1ed' : '#111111';
+  const inkMuted = isDark ? '#8f8e88' : '#6b6a65';
+  const subtleBorder = isDark ? 'rgba(255, 255, 255, 0.16)' : 'rgba(17, 17, 17, 0.16)';
+  const microShadow = 'none';
+  const pillSurface = isDark ? 'rgba(18, 18, 18, 0.88)' : 'rgba(255, 255, 255, 0.78)';
+  const activePillBg = isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(17, 17, 17, 0.055)';
 
   const headerBg = isShowcase
     ? 'transparent'
     : scrolled || mobileOpen
       ? isDark
-        ? 'rgba(7, 7, 11, 0.9)'
-        : 'rgba(253, 250, 246, 0.92)'
+        ? 'rgba(11, 11, 11, 0.92)'
+        : 'rgba(247, 246, 243, 0.92)'
       : isDark
-        ? 'rgba(7, 7, 11, 0.75)'
-        : 'rgba(253, 250, 246, 0.8)';
-  const hairline = isDark ? 'rgba(255, 255, 255, 0.12)' : 'rgba(26, 26, 46, 0.16)';
+        ? 'rgba(11, 11, 11, 0.78)'
+        : 'rgba(247, 246, 243, 0.8)';
+  const hairline = isDark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(17, 17, 17, 0.1)';
 
   const resolvedHomeHash =
     activeHashState?.routeKey === location.key
@@ -269,13 +269,17 @@ const Navbar = ({
           target="_blank"
           rel="noreferrer"
           onClick={() => playClickSFX()}
-          className="editorial-nav-link text-decoration-none"
+          className="editorial-nav-link text-decoration-none d-inline-flex align-items-center"
           style={{
             color: inkMuted,
-            fontWeight: 500,
-            fontSize: '0.84rem',
-            padding: '4px 8px',
-            whiteSpace: 'nowrap'
+            fontWeight: 400,
+            fontSize: '0.72rem',
+            letterSpacing: '0.1em',
+            textTransform: 'uppercase',
+            padding: '4px 6px',
+            lineHeight: 1,
+            whiteSpace: 'nowrap',
+            transition: 'color 0.24s ease, opacity 0.24s ease'
           }}
         >
           {label}
@@ -288,20 +292,21 @@ const Navbar = ({
         key={item.label}
         to={item.to}
         onClick={(e) => handleNavClick(e, item)}
-        className="editorial-nav-link text-decoration-none"
+        className="editorial-nav-link text-decoration-none d-inline-flex align-items-center"
         style={{
           color: active || isShowcaseButton ? inkPrimary : inkMuted,
-          fontWeight: active || isShowcaseButton ? 600 : 500,
-          fontSize: '0.84rem',
-          background: active ? activePillBg : isShowcaseButton ? pillSurface : 'transparent',
-          border:
-            active || isShowcaseButton
-              ? `1.5px solid ${subtleBorder}`
-              : '1.5px solid transparent',
-          boxShadow: active || isShowcaseButton ? microShadow : 'none',
-          borderRadius: '7px',
-          padding: isShowcaseButton ? '3px 12px' : '3px 10px',
-          whiteSpace: 'nowrap'
+          fontWeight: active ? 600 : isShowcaseButton ? 500 : 400,
+          fontSize: isShowcaseButton ? '0.76rem' : active ? '0.88rem' : '0.72rem',
+          letterSpacing: active && !isShowcaseButton ? '0.08em' : '0.1em',
+          textTransform: 'uppercase',
+          background: 'transparent',
+          border: isShowcaseButton ? `1px solid ${subtleBorder}` : 'none',
+          boxShadow: 'none',
+          borderRadius: isShowcaseButton ? '2px' : 0,
+          padding: isShowcaseButton ? '5px 14px' : '4px 6px',
+          lineHeight: 1,
+          whiteSpace: 'nowrap',
+          transition: 'font-size 0.28s cubic-bezier(0.22, 1, 0.36, 1), color 0.24s ease, opacity 0.24s ease'
         }}
       >
         {label}
@@ -353,25 +358,13 @@ const Navbar = ({
           style={{ flexShrink: 0, whiteSpace: 'nowrap' }}
         >
           <span
-            aria-hidden="true"
-            style={{
-              width: '9px',
-              height: '9px',
-              borderRadius: '2px',
-              background: 'var(--nb-accent)',
-              border: `1.5px solid ${subtleBorder}`,
-              boxShadow: microShadow,
-              display: 'inline-block',
-              flexShrink: 0
-            }}
-          />
-          <span
             style={{
               color: inkPrimary,
-              fontFamily: "'Space Grotesk', sans-serif",
-              fontWeight: 700,
-              fontSize: '0.92rem',
-              letterSpacing: '-0.02em'
+              fontFamily: "'Cormorant Garamond', Georgia, serif",
+              fontWeight: 600,
+              fontSize: '1.22rem',
+              letterSpacing: '0.06em',
+              lineHeight: 1
             }}
           >
             DHIVA
@@ -381,7 +374,9 @@ const Navbar = ({
             style={{
               color: inkMuted,
               fontWeight: 400,
-              fontSize: '0.84rem'
+              fontSize: '0.72rem',
+              letterSpacing: '0.08em',
+              textTransform: 'uppercase'
             }}
           >
             Full Stack Developer
@@ -411,25 +406,27 @@ const Navbar = ({
             className="d-inline-flex align-items-center gap-2 text-center"
             style={{
               background: pillSurface,
-              color: inkPrimary,
-              border: `1.5px solid ${subtleBorder}`,
-              boxShadow: microShadow,
-              borderRadius: '999px',
+              color: inkMuted,
+              border: `1px solid ${subtleBorder}`,
+              boxShadow: 'none',
+              borderRadius: '2px',
               padding: '4px 13px',
-              fontSize: '0.78rem',
-              fontWeight: 600,
+              fontSize: '0.7rem',
+              fontWeight: 500,
+              letterSpacing: '0.1em',
+              textTransform: 'uppercase',
               whiteSpace: 'nowrap'
             }}
           >
             <span
               aria-hidden="true"
               style={{
-                width: '7px',
-                height: '7px',
+                width: '4px',
+                height: '4px',
                 borderRadius: '999px',
-                background: 'var(--nb-yellow)',
-                border: `1px solid ${subtleBorder}`,
-                display: 'inline-block'
+                background: inkPrimary,
+                display: 'inline-block',
+                opacity: 0.75
               }}
             />
             <span>{t('Available for projects', 'Terbuka untuk proyek')}</span>
@@ -560,20 +557,18 @@ const Navbar = ({
                   className="editorial-nav-link text-decoration-none"
                   style={{
                     color: active || isShowcaseButton ? inkPrimary : inkMuted,
-                    fontWeight: active || isShowcaseButton ? 600 : 500,
-                    fontSize: '0.82rem',
-                    background: active
-                      ? activePillBg
-                      : isShowcaseButton
-                        ? pillSurface
-                        : 'transparent',
+                    fontWeight: active || isShowcaseButton ? 500 : 400,
+                    fontSize: '0.74rem',
+                    letterSpacing: '0.1em',
+                    textTransform: 'uppercase',
+                    background: active ? activePillBg : 'transparent',
                     border:
                       active || isShowcaseButton
-                        ? `1.5px solid ${subtleBorder}`
-                        : '1.5px solid transparent',
-                    boxShadow: active || isShowcaseButton ? microShadow : 'none',
-                    borderRadius: '6px',
-                    padding: '3px 10px',
+                        ? `1px solid ${subtleBorder}`
+                        : '1px solid transparent',
+                    boxShadow: 'none',
+                    borderRadius: '2px',
+                    padding: '4px 11px',
                     whiteSpace: 'nowrap'
                   }}
                 >
@@ -659,13 +654,15 @@ const Navbar = ({
               style={{
                 height: '30px',
                 padding: '0 10px 0 11px',
-                background: mobileOpen ? activePillBg : pillSurface,
+                background: mobileOpen ? activePillBg : 'transparent',
                 color: inkPrimary,
-                border: `1.5px solid ${subtleBorder}`,
-                boxShadow: microShadow,
-                borderRadius: '7px',
-                fontSize: '0.82rem',
-                fontWeight: 600,
+                border: `1px solid ${subtleBorder}`,
+                boxShadow: 'none',
+                borderRadius: '2px',
+                fontSize: '0.74rem',
+                letterSpacing: '0.1em',
+                textTransform: 'uppercase',
+                fontWeight: 500,
                 whiteSpace: 'nowrap',
                 cursor: 'pointer',
                 transition: prefersReducedMotion
@@ -866,11 +863,13 @@ const Navbar = ({
               maxHeight: 'calc(100dvh - 88px)',
               overflowY: 'auto',
               backgroundColor: isDark
-                ? 'rgba(13, 13, 20, 0.98)'
-                : 'rgba(253, 250, 246, 0.98)',
-              border: `1.5px solid ${subtleBorder}`,
-              boxShadow: isDark ? '2.5px 2.5px 0px #000000' : '2.5px 2.5px 0px #1a1a2e',
-              borderRadius: '14px',
+                ? 'rgba(13, 13, 13, 0.98)'
+                : 'rgba(247, 246, 243, 0.98)',
+              border: `1px solid ${subtleBorder}`,
+              boxShadow: isDark
+                ? '0 16px 40px rgba(0, 0, 0, 0.55)'
+                : '0 16px 40px rgba(17, 17, 17, 0.08)',
+              borderRadius: '4px',
               padding: '12px 14px 14px',
               transformOrigin: 'top right',
               zIndex: 1
@@ -960,15 +959,14 @@ const Navbar = ({
                       className="text-decoration-none d-flex align-items-center justify-content-between"
                       style={{
                         color: active ? inkPrimary : inkMuted,
-                        fontWeight: active ? 700 : 500,
-                        fontSize: '0.98rem',
-                        background: active ? activePillBg : 'transparent',
-                        border: active
-                          ? `1.5px solid ${subtleBorder}`
-                          : '1.5px solid transparent',
-                        boxShadow: active ? microShadow : 'none',
-                        borderRadius: '9px',
-                        padding: '10px 10px'
+                        fontWeight: active ? 600 : 400,
+                        fontSize: active ? '1.08rem' : '0.92rem',
+                        background: 'transparent',
+                        border: 'none',
+                        boxShadow: 'none',
+                        borderRadius: 0,
+                        padding: '10px 6px',
+                        transition: 'font-size 0.25s cubic-bezier(0.22, 1, 0.36, 1), color 0.2s ease'
                       }}
                     >
                       <span className="d-inline-flex align-items-center gap-3">

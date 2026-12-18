@@ -19,7 +19,7 @@ export const ThemeProvider = ({ children }) => {
     document.documentElement.setAttribute('data-theme', theme);
     const themeMeta = document.querySelector('meta[name="theme-color"]');
     if (themeMeta) {
-      themeMeta.setAttribute('content', theme === 'dark' ? '#000000' : '#fdfaf6');
+      themeMeta.setAttribute('content', theme === 'dark' ? '#0b0b0b' : '#f7f6f3');
     }
     localStorage.setItem('portfolio-theme', theme);
   }, [theme]);

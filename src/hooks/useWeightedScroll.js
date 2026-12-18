@@ -29,28 +29,12 @@ const useWeightedScroll = (enabled = true) => {
 
     // Cached layout metrics (never read layout inside RAF step)
     let cachedMaxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-    let projectsTop = Infinity;
-    let projectsBottom = -Infinity;
 
     const refreshBounds = () => {
       cachedMaxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-      const projectsEl = document.getElementById('projects');
-      if (projectsEl) {
-        const rect = projectsEl.getBoundingClientRect();
-        projectsTop = rect.top + window.scrollY;
-        projectsBottom = rect.bottom + window.scrollY;
-      } else {
-        projectsTop = Infinity;
-        projectsBottom = -Infinity;
-      }
     };
 
     refreshBounds();
-
-    const isInsideProjectsZone = (yPos) => {
-      const viewportMid = yPos + window.innerHeight * 0.5;
-      return viewportMid >= projectsTop && viewportMid <= projectsBottom;
-    };
 
     const isIgnoredTouchTarget = (target) => {
       if (!(target instanceof Element)) return false;
@@ -107,8 +91,7 @@ const useWeightedScroll = (enabled = true) => {
 
       targetY = Math.max(0, Math.min(targetY, cachedMaxScroll));
 
-      // Slow-motion viscous damping inside #projects for a weighty hardscroll gallery feel
-      const dampingSpeed = isInsideProjectsZone(currentY) ? 2.15 : 4.6;
+      const dampingSpeed = 4.6;
       const factor = 1 - Math.exp(-dampingSpeed * dt);
 
       currentY += (targetY - currentY) * factor;
@@ -146,7 +129,7 @@ const useWeightedScroll = (enabled = true) => {
         syncToActualScroll();
       }
 
-      const weightMultiplier = isInsideProjectsZone(targetY) ? 0.34 : 0.65;
+      const weightMultiplier = 0.65;
       targetY = Math.max(0, Math.min(targetY + clampedDelta * weightMultiplier, cachedMaxScroll));
 
       startRaf();
@@ -214,7 +197,7 @@ const useWeightedScroll = (enabled = true) => {
       touchLastY = touch.clientY;
       touchLastTime = now;
 
-      const touchWeight = isInsideProjectsZone(targetY) ? 0.54 : 0.78;
+      const touchWeight = 0.78;
       targetY = Math.max(0, Math.min(targetY + stepDelta * touchWeight, cachedMaxScroll));
 
       startRaf();
@@ -224,9 +207,8 @@ const useWeightedScroll = (enabled = true) => {
       if (touchMode === 'weighted') {
         const isFreshVelocity = performance.now() - touchLastTime < 90;
         if (isFreshVelocity && Math.abs(touchVelocityY) > 80) {
-          const inProjects = isInsideProjectsZone(targetY);
-          const momentumFactor = inProjects ? 0.24 : 0.28;
-          const maxFlickBoost = inProjects ? 360 : 480;
+          const momentumFactor = 0.28;
+          const maxFlickBoost = 480;
           const boost = Math.max(-maxFlickBoost, Math.min(maxFlickBoost, touchVelocityY * momentumFactor));
           targetY = Math.max(0, Math.min(targetY + boost, cachedMaxScroll));
         }

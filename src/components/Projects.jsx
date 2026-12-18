@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { motion, useScroll, useTransform, useSpring, useReducedMotion } from 'framer-motion';
+import { motion, useMotionValue, useReducedMotion } from 'framer-motion';
 
 const MotionA = motion.a;
 const MotionDiv = motion.div;
@@ -33,7 +33,6 @@ const AbstractProjectCard = React.memo(({
   project,
   index,
   mode,
-  sectionProgress,
   isDark,
   playClickSFX,
   prefersReducedMotion
@@ -44,63 +43,30 @@ const AbstractProjectCard = React.memo(({
     techStack,
     link,
     desktopGridColumn,
-    desktopMarginTop,
-    parallaxRange,
-    tiltRange,
-    focusCenter
+    desktopMarginTop
   } = project;
   const [isHovered, setIsHovered] = useState(false);
+  const [isMobileFocused, setIsMobileFocused] = useState(false);
   const cardRef = useRef(null);
 
-  // Scroll-scrubbed slow-motion alternating entrance for mobile cards
-  const { scrollYProgress: cardScrollProgress } = useScroll({
-    target: cardRef,
-    offset: ['start 98%', 'start 66%']
-  });
+  // Auto-color focus on mobile when the card passes through the center viewport band
+  useEffect(() => {
+    if (mode !== 'mobile' || !cardRef.current || typeof IntersectionObserver === 'undefined') {
+      return undefined;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setIsMobileFocused(entry.isIntersecting);
+      },
+      { rootMargin: '-30% 0px -30% 0px', threshold: 0.1 }
+    );
+    observer.observe(cardRef.current);
+    return () => observer.disconnect();
+  }, [mode]);
 
-  const mobileEntranceSpring = useSpring(cardScrollProgress, {
-    stiffness: 44,
-    damping: 21,
-    mass: 1.8
-  });
-
-  const mobileY = useTransform(mobileEntranceSpring, [0, 1], [68, 0]);
-  const mobileOpacity = useTransform(mobileEntranceSpring, [0, 0.25, 1], [0.05, 0.78, 1]);
-  const mobileScale = useTransform(mobileEntranceSpring, [0, 1], [0.95, 1]);
-
-  // Derive parallax, tilt, and focus scale from single shared section scroll spring
-  const activeParallaxRange =
-    prefersReducedMotion
-      ? [0, 0]
-      : mode === 'desktop'
-      ? parallaxRange
-      : mode === 'tablet'
-      ? index % 2 === 1
-        ? [32, -32]
-        : [12, -12]
-      : [16, -16];
-
-  const yParallax = useTransform(sectionProgress, [0, 1], activeParallaxRange);
-
-  const focusRange = [
-    Math.max(0, focusCenter - 0.35),
-    focusCenter,
-    Math.min(1, focusCenter + 0.35)
-  ];
-
-  const activeTiltRange =
-    prefersReducedMotion || mode === 'mobile' ? [0, 0, 0] : tiltRange;
-
-  const rotate = useTransform(sectionProgress, focusRange, activeTiltRange);
-  const scale = useTransform(
-    sectionProgress,
-    focusRange,
-    prefersReducedMotion || mode === 'mobile' ? [1, 1, 1] : [0.95, 1, 0.97]
-  );
-
-  const borderColor = isDark ? '#2c2c3a' : '#1a1a2e';
-  const restingShadow = isDark ? '2px 2px 0px #1a1a26' : '2px 2px 0px #1a1a2e';
-  const hoverShadow = isDark ? '3px 3px 0px var(--nb-accent)' : '3px 3px 0px #1a1a2e';
+  const isColorActive = isHovered || (mode === 'mobile' && isMobileFocused);
+  const borderColor = isDark ? 'rgba(255, 255, 255, 0.12)' : 'rgba(17, 17, 17, 0.12)';
+  const restingShadow = 'none';
 
   const wrapperStyle =
     mode === 'desktop'
@@ -132,9 +98,8 @@ const AbstractProjectCard = React.memo(({
           width: '100%',
           height: 'auto',
           display: 'block',
-          transform: isHovered ? 'scale(1.02)' : 'scale(1)',
-          transition: 'transform 0.3s cubic-bezier(0.165, 0.84, 0.44, 1)',
-          willChange: 'transform'
+          filter: isColorActive ? 'grayscale(0%) contrast(1)' : 'grayscale(100%) contrast(1.04)',
+          transition: 'filter 0.55s cubic-bezier(0.22, 1, 0.36, 1)'
         }}
       />
 
@@ -156,14 +121,16 @@ const AbstractProjectCard = React.memo(({
           <span
             key={tech}
             style={{
-              background: isDark ? 'rgba(14, 14, 19, 0.9)' : 'rgba(255, 255, 255, 0.94)',
-              color: isDark ? '#f4f4f6' : '#1a1a2e',
-              border: `1px solid ${isDark ? '#3c3c4e' : '#1a1a2e'}`,
+              background: isDark ? 'rgba(11, 11, 11, 0.86)' : 'rgba(247, 246, 243, 0.92)',
+              color: isDark ? '#f2f1ed' : '#111111',
+              border: `1px solid ${isDark ? 'rgba(255,255,255,0.16)' : 'rgba(17,17,17,0.14)'}`,
               boxShadow: 'none',
-              borderRadius: '4px',
-              padding: '2px 7px',
-              fontSize: '0.68rem',
-              fontWeight: 700,
+              borderRadius: '2px',
+              padding: '3px 8px',
+              fontSize: '0.66rem',
+              letterSpacing: '0.06em',
+              textTransform: 'uppercase',
+              fontWeight: 500,
               lineHeight: 1.25
             }}
           >
@@ -174,26 +141,21 @@ const AbstractProjectCard = React.memo(({
     </>
   );
 
-  const isMobileAnimated = mode === 'mobile' && !prefersReducedMotion;
-
   const cardMotionProps = {
     className: "d-block position-relative overflow-hidden text-decoration-none",
     whileHover: {
-      y: -4,
-      x: -1,
-      boxShadow: hoverShadow,
-      borderColor: isDark ? 'var(--nb-accent)' : '#1a1a2e',
-      transition: { type: 'spring', stiffness: 360, damping: 24 }
+      borderColor: isDark ? 'rgba(255, 255, 255, 0.28)' : 'rgba(17, 17, 17, 0.28)',
+      transition: { duration: 0.35, ease: [0.22, 1, 0.36, 1] }
     },
     onMouseEnter: () => setIsHovered(true),
     onMouseLeave: () => setIsHovered(false),
     onFocus: () => setIsHovered(true),
     onBlur: () => setIsHovered(false),
     style: {
-      background: isDark ? '#0e0e13' : '#ffffff',
-      border: `1.5px solid ${borderColor}`,
+      background: isDark ? '#121212' : '#ffffff',
+      border: `1px solid ${borderColor}`,
       boxShadow: restingShadow,
-      borderRadius: '10px',
+      borderRadius: '3px',
       cursor: link ? 'pointer' : 'default',
       contain: 'layout paint'
     }
@@ -224,28 +186,25 @@ const AbstractProjectCard = React.memo(({
   return (
     <MotionDiv
       ref={cardRef}
-      style={{
-        ...wrapperStyle,
-        y: yParallax,
-        rotate,
-        scale,
-        willChange: 'transform'
-      }}
+      style={wrapperStyle}
+      initial={
+        prefersReducedMotion
+          ? false
+          : { clipPath: 'inset(14% 0% 0% 0%)', opacity: 0, y: 18 }
+      }
+      whileInView={{ clipPath: 'inset(0% 0% 0% 0%)', opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.18 }}
+      transition={
+        prefersReducedMotion
+          ? { duration: 0 }
+          : {
+              duration: 0.78,
+              delay: (index % 2) * 0.08,
+              ease: [0.22, 1, 0.36, 1]
+            }
+      }
     >
-      {isMobileAnimated ? (
-        <MotionDiv
-          style={{
-            y: mobileY,
-            opacity: mobileOpacity,
-            scale: mobileScale,
-            willChange: 'transform, opacity'
-          }}
-        >
-          {cardElement}
-        </MotionDiv>
-      ) : (
-        cardElement
-      )}
+      {cardElement}
     </MotionDiv>
   );
 });
@@ -258,18 +217,7 @@ const Projects = () => {
   const { lang, t } = useLanguage();
   const mode = useViewportMode();
   const prefersReducedMotion = shouldSkipMotion(useReducedMotion());
-
-  const sectionRef = useRef(null);
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ['start end', 'end start']
-  });
-
-  const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 30,
-    damping: 22,
-    mass: 2.3
-  });
+  const staticDoodleProgress = useMotionValue(0);
 
   const gridStyle =
     mode === 'desktop'
@@ -302,27 +250,26 @@ const Projects = () => {
 
   return (
     <section
-      ref={sectionRef}
       id="projects"
       className="bg-darker position-relative"
       style={{
         paddingTop: '96px',
         paddingBottom: '120px',
-        borderTop: isDark ? '1.5px solid #22222c' : 'var(--nb-border)',
+        borderTop: 'var(--nb-border)',
         overflowX: 'clip',
         transition: 'background-color 0.3s ease'
       }}
     >
-      {/* GPU-Composited Tech-Stack Doodles & Outlined Marquee Background */}
+      {/* Calm Static Tech-Stack Doodles Background */}
       <ProjectsDoodles
-        scrollProgress={smoothProgress}
+        scrollProgress={staticDoodleProgress}
         isDark={isDark}
-        prefersReducedMotion={prefersReducedMotion}
+        prefersReducedMotion
       />
 
       <div className="w-100 px-2 px-md-4 position-relative" style={{ zIndex: 2 }}>
         <h2 className="visually-hidden">{t('Featured Projects', 'Proyek Pilihan')}</h2>
-        {/* Abstract Asymmetric Editorial Grid with Scroll Parallax */}
+        {/* Abstract Asymmetric Editorial Grid with Curtain Unveil */}
         <div style={gridStyle}>
           {projectsData.map((rawProject, index) => {
             const project = getLocalizedProject(rawProject, lang);
@@ -332,7 +279,6 @@ const Projects = () => {
                 project={project}
                 index={index}
                 mode={mode}
-                sectionProgress={smoothProgress}
                 isDark={isDark}
                 playClickSFX={playClickSFX}
                 prefersReducedMotion={prefersReducedMotion}
