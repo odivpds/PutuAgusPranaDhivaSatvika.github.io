@@ -31,6 +31,18 @@ export const ROUTE_SEO = {
       description:
         'Jelajahi proyek web pilihan, pengalaman full-stack dengan Laravel, ReactJS, NodeJS, sertifikasi, dan kontak DHIVA (Putu Agus Prana Dhiva Satvika).'
     }
+  },
+  '/services': {
+    title: 'Web Development Services & Pricing | DHIVA Portfolio',
+    description:
+      'Transparent project-based web development services by DHIVA: high-converting landing pages, company profiles, custom full-stack web apps, and redesign.',
+    canonical: `${SITE_URL}/services`,
+    ogType: 'website',
+    id: {
+      title: 'Jasa Pembuatan Website & Harga | Portofolio DHIVA',
+      description:
+        'Layanan jasa pembuatan website transparan oleh DHIVA: landing page, company profile, aplikasi web full-stack custom, hingga redesign & optimasi SEO.'
+    }
   }
 };
 

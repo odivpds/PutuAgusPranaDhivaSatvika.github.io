@@ -82,9 +82,16 @@ const staticRouteHtmlPlugin = () => ({
 
     const baseHtml = fs.readFileSync(indexPath, 'utf8');
 
-    // Emit /home static entrypoint so GitHub Pages serves HTTP 200 with route-specific meta
+    // Emit /home and /services static entrypoints so GitHub Pages serves HTTP 200 with route-specific meta
     const homeSeo = ROUTE_SEO['/home'];
     fs.writeFileSync(path.join(distDir, 'home.html'), applyRouteMeta(baseHtml, homeSeo), 'utf8');
+
+    const servicesSeo = ROUTE_SEO['/services'];
+    fs.writeFileSync(
+      path.join(distDir, 'services.html'),
+      applyRouteMeta(baseHtml, servicesSeo),
+      'utf8'
+    );
 
     // Emit /project/<slug> static entrypoints for all projects in sitemap.xml
     const projectDir = path.join(distDir, 'project');

@@ -6,6 +6,7 @@ import Footer from './components/Footer';
 import ShowcaseGallery from './components/ShowcaseGallery';
 import Home from './pages/Home';
 import ProjectDetail from './pages/ProjectDetail';
+import Services from './pages/Services';
 import { useAudio } from './context/AudioContext';
 import { useTheme } from './context/ThemeContext';
 import { useLanguage } from './context/LanguageContext';
@@ -30,7 +31,7 @@ const COLD_SHOWCASE_DELAY_MS = 240;
 const HORIZONTAL_POP_DELAY_MS = 140;
 const PROJECT_SWITCH_DELAY_MS = 130;
 
-const CONTENT_SLOTS = ['home', 'project-a', 'project-b'];
+const CONTENT_SLOTS = ['home', 'services', 'project-a', 'project-b'];
 
 const normalizePath = (pathname) => {
   if (!pathname || pathname === '/') return '/';
@@ -41,6 +42,7 @@ const getRouteKey = (pathname) => {
   const normalized = normalizePath(pathname);
   if (normalized === '/') return 'showcase';
   if (normalized === '/home') return 'home';
+  if (normalized === '/services') return 'services';
   if (normalized.startsWith('/project/')) return 'project';
   return 'unknown';
 };
@@ -91,6 +93,14 @@ const renderSlotContent = (slotKey, routePath, deferHomeBelowFold) => {
       <>
         <Home deferBelowFold={deferHomeBelowFold} />
         {!deferHomeBelowFold && <Footer />}
+      </>
+    );
+  }
+  if (slotKey === 'services') {
+    return (
+      <>
+        <Services />
+        <Footer />
       </>
     );
   }
@@ -300,7 +310,11 @@ const AppContent = () => {
     } else {
       axis = 'horizontal';
       horizontalMode = 'push';
-      if (fromKey === 'project' && toKey === 'home') {
+      if (
+        (fromKey === 'project' && toKey === 'home') ||
+        (fromKey === 'home' && toKey === 'services') ||
+        (fromKey === 'project' && toKey === 'services')
+      ) {
         basePath = fromPath;
         coverPath = toPath;
         targetValue = 1;

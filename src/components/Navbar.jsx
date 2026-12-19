@@ -13,20 +13,16 @@ import { useLanguage } from '../context/LanguageContext';
 import { shouldSkipMotion } from '../utils/seoRuntime';
 
 const showcaseNavLinks = [
-  { label: 'Home', to: '/home', hash: 'home', variant: 'showcase-cta' }
+  { label: `Explore Me`, to: '/home', hash: 'home', variant: 'showcase-cta' }
 ];
 
 const fullNavLinks = [
   { label: 'Showcase', to: '/', match: (path) => path === '/' || path.startsWith('/project/') },
-  { label: 'Home', to: '/home', hash: 'home' },
+  { label: 'Me', to: '/home', hash: 'home' },
+  { label: 'Services', to: '/services', match: (path) => path === '/services' },
   { label: 'Projects', to: '/home#projects', hash: 'projects' },
   { label: 'About', to: '/home#about', hash: 'about' },
-  { label: 'Contact', to: '/home#contact', hash: 'contact' },
-  {
-    label: 'Portofolio',
-    href: 'https://drive.google.com/drive/folders/1Gyw3-Gotec8eDSgS2hvTS1I_m2DBsFZ5?usp=sharing',
-    external: true
-  }
+  { label: 'Contact', to: '/home#contact', hash: 'contact' }
 ];
 
 const Navbar = ({
@@ -130,7 +126,6 @@ const Navbar = ({
   const inkPrimary = isDark ? '#f2f1ed' : '#111111';
   const inkMuted = isDark ? '#8f8e88' : '#6b6a65';
   const subtleBorder = isDark ? 'rgba(255, 255, 255, 0.16)' : 'rgba(17, 17, 17, 0.16)';
-  const pillSurface = isDark ? 'rgba(18, 18, 18, 0.88)' : 'rgba(255, 255, 255, 0.78)';
   const activePillBg = isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(17, 17, 17, 0.055)';
 
   const headerBg = isShowcase
@@ -518,10 +513,10 @@ const Navbar = ({
           letterSpacing: active && !isShowcaseButton ? '0.08em' : '0.1em',
           textTransform: 'uppercase',
           background: 'transparent',
-          border: isShowcaseButton ? `1px solid ${subtleBorder}` : 'none',
+          border: 'none',
           boxShadow: 'none',
-          borderRadius: isShowcaseButton ? '2px' : 0,
-          padding: isShowcaseButton ? '5px 14px' : '4px 6px',
+          borderRadius: 0,
+          padding: isShowcaseButton ? '4px 6px' : '4px 6px',
           lineHeight: 1,
           whiteSpace: 'nowrap',
           transition: 'font-size 0.28s cubic-bezier(0.22, 1, 0.36, 1), color 0.24s ease, opacity 0.24s ease'
@@ -623,12 +618,12 @@ const Navbar = ({
             transition={pillTransition}
             className="d-inline-flex align-items-center gap-2 text-center"
             style={{
-              background: pillSurface,
+              background: 'transparent',
               color: inkMuted,
-              border: `1px solid ${subtleBorder}`,
+              border: 'none',
               boxShadow: 'none',
-              borderRadius: '2px',
-              padding: '4px 13px',
+              borderRadius: 0,
+              padding: '4px 8px',
               fontSize: '0.7rem',
               fontWeight: 500,
               letterSpacing: '0.1em',
@@ -636,17 +631,6 @@ const Navbar = ({
               whiteSpace: 'nowrap'
             }}
           >
-            <span
-              aria-hidden="true"
-              style={{
-                width: '4px',
-                height: '4px',
-                borderRadius: '999px',
-                background: inkPrimary,
-                display: 'inline-block',
-                opacity: 0.75
-              }}
-            />
             <span>{t('Available for projects', 'Terbuka untuk proyek')}</span>
           </MotionDiv>
         </div>
@@ -757,14 +741,11 @@ const Navbar = ({
                       fontSize: '0.74rem',
                       letterSpacing: '0.1em',
                       textTransform: 'uppercase',
-                      background: active ? activePillBg : 'transparent',
-                      border:
-                        active || isShowcaseButton
-                          ? `1px solid ${subtleBorder}`
-                          : '1px solid transparent',
+                      background: 'transparent',
+                      border: 'none',
                       boxShadow: 'none',
-                      borderRadius: '2px',
-                      padding: '4px 11px',
+                      borderRadius: 0,
+                      padding: '4px 6px',
                       whiteSpace: 'nowrap'
                     }}
                   >
@@ -792,179 +773,179 @@ const Navbar = ({
               }}
             >
 
-            <MotionButton
-              type="button"
-              onClick={() => {
-                playClickSFX();
-                setMobileOpen((prev) => !prev);
-              }}
-              whileTap={prefersReducedMotion ? undefined : { scale: 0.95, x: 1, y: 1 }}
-              aria-expanded={mobileOpen}
-              aria-controls="mobile-nav-drawer"
-              aria-label={mobileOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi'}
-              className="d-inline-flex align-items-center gap-2"
-              style={{
-                height: '30px',
-                padding: '0 10px 0 11px',
-                background: mobileOpen ? activePillBg : 'transparent',
-                color: inkPrimary,
-                border: `1px solid ${subtleBorder}`,
-                boxShadow: 'none',
-                borderRadius: '2px',
-                fontSize: '0.74rem',
-                letterSpacing: '0.1em',
-                textTransform: 'uppercase',
-                fontWeight: 500,
-                whiteSpace: 'nowrap',
-                cursor: 'pointer',
-                transition: prefersReducedMotion
-                  ? 'none'
-                  : 'background-color 0.28s cubic-bezier(0.22, 1, 0.36, 1)'
-              }}
-            >
-              <span
+              <MotionButton
+                type="button"
+                onClick={() => {
+                  playClickSFX();
+                  setMobileOpen((prev) => !prev);
+                }}
+                whileTap={prefersReducedMotion ? undefined : { scale: 0.95, x: 1, y: 1 }}
+                aria-expanded={mobileOpen}
+                aria-controls="mobile-nav-drawer"
+                aria-label={mobileOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi'}
+                className="d-inline-flex align-items-center gap-2"
                 style={{
-                  display: 'grid',
-                  alignItems: 'center',
-                  overflow: 'hidden',
-                  height: '18px',
-                  minWidth: '36px',
-                  textAlign: 'left'
+                  height: '30px',
+                  padding: '0 10px 0 11px',
+                  background: mobileOpen ? activePillBg : 'transparent',
+                  color: inkPrimary,
+                  border: `1px solid ${subtleBorder}`,
+                  boxShadow: 'none',
+                  borderRadius: '2px',
+                  fontSize: '0.74rem',
+                  letterSpacing: '0.1em',
+                  textTransform: 'uppercase',
+                  fontWeight: 500,
+                  whiteSpace: 'nowrap',
+                  cursor: 'pointer',
+                  transition: prefersReducedMotion
+                    ? 'none'
+                    : 'background-color 0.28s cubic-bezier(0.22, 1, 0.36, 1)'
                 }}
               >
-                <MotionSpan
-                  initial={false}
-                  animate={
-                    mobileOpen
-                      ? { y: '-115%', opacity: 0 }
-                      : { y: '0%', opacity: 1 }
-                  }
-                  transition={
-                    prefersReducedMotion
-                      ? { duration: 0 }
-                      : { duration: 0.34, ease: NAV_EASE }
-                  }
-                  style={{ gridArea: '1 / 1', lineHeight: '18px' }}
+                <span
+                  style={{
+                    display: 'grid',
+                    alignItems: 'center',
+                    overflow: 'hidden',
+                    height: '18px',
+                    minWidth: '36px',
+                    textAlign: 'left'
+                  }}
                 >
-                  Menu
-                </MotionSpan>
-                <MotionSpan
-                  initial={false}
-                  animate={
-                    mobileOpen
-                      ? { y: '0%', opacity: 1 }
-                      : { y: '115%', opacity: 0 }
-                  }
-                  transition={
-                    prefersReducedMotion
-                      ? { duration: 0 }
-                      : { duration: 0.34, ease: NAV_EASE }
-                  }
-                  style={{ gridArea: '1 / 1', lineHeight: '18px' }}
-                >
-                  Close
-                </MotionSpan>
-              </span>
+                  <MotionSpan
+                    initial={false}
+                    animate={
+                      mobileOpen
+                        ? { y: '-115%', opacity: 0 }
+                        : { y: '0%', opacity: 1 }
+                    }
+                    transition={
+                      prefersReducedMotion
+                        ? { duration: 0 }
+                        : { duration: 0.34, ease: NAV_EASE }
+                    }
+                    style={{ gridArea: '1 / 1', lineHeight: '18px' }}
+                  >
+                    Menu
+                  </MotionSpan>
+                  <MotionSpan
+                    initial={false}
+                    animate={
+                      mobileOpen
+                        ? { y: '0%', opacity: 1 }
+                        : { y: '115%', opacity: 0 }
+                    }
+                    transition={
+                      prefersReducedMotion
+                        ? { duration: 0 }
+                        : { duration: 0.34, ease: NAV_EASE }
+                    }
+                    style={{ gridArea: '1 / 1', lineHeight: '18px' }}
+                  >
+                    Close
+                  </MotionSpan>
+                </span>
 
-              <span
-                aria-hidden="true"
-                style={{
-                  position: 'relative',
-                  width: '15px',
-                  height: '12px',
-                  display: 'inline-block',
-                  flexShrink: 0
-                }}
-              >
-                <MotionSpan
-                  initial={false}
-                  animate={
-                    mobileOpen
-                      ? { y: 5, rotate: 45 }
-                      : { y: 0, rotate: 0 }
-                  }
-                  transition={
-                    prefersReducedMotion
-                      ? { duration: 0 }
-                      : {
-                        duration: 0.38,
-                        delay: mobileOpen ? 0.04 : 0,
-                        ease: NAV_EASE
-                      }
-                  }
+                <span
+                  aria-hidden="true"
                   style={{
-                    position: 'absolute',
-                    top: 0,
-                    right: 0,
+                    position: 'relative',
                     width: '15px',
-                    height: '1.8px',
-                    borderRadius: '999px',
-                    backgroundColor: 'currentColor',
-                    transformOrigin: 'center'
+                    height: '12px',
+                    display: 'inline-block',
+                    flexShrink: 0
                   }}
-                />
-                <MotionSpan
-                  initial={false}
-                  animate={
-                    mobileOpen
-                      ? { opacity: 0, x: 6, scaleX: 0.2 }
-                      : { opacity: 1, x: 0, scaleX: 1 }
-                  }
-                  transition={
-                    prefersReducedMotion
-                      ? { duration: 0 }
-                      : {
-                        duration: mobileOpen ? 0.22 : 0.3,
-                        delay: mobileOpen ? 0 : 0.08,
-                        ease: NAV_EASE
-                      }
-                  }
-                  style={{
-                    position: 'absolute',
-                    top: '5px',
-                    right: 0,
-                    width: '10px',
-                    height: '1.8px',
-                    borderRadius: '999px',
-                    backgroundColor: 'currentColor',
-                    transformOrigin: 'right center'
-                  }}
-                />
-                <MotionSpan
-                  initial={false}
-                  animate={
-                    mobileOpen
-                      ? { y: -5, rotate: -45 }
-                      : { y: 0, rotate: 0 }
-                  }
-                  transition={
-                    prefersReducedMotion
-                      ? { duration: 0 }
-                      : {
-                        duration: 0.38,
-                        delay: mobileOpen ? 0.04 : 0,
-                        ease: NAV_EASE
-                      }
-                  }
-                  style={{
-                    position: 'absolute',
-                    top: '10px',
-                    right: 0,
-                    width: '15px',
-                    height: '1.8px',
-                    borderRadius: '999px',
-                    backgroundColor: 'currentColor',
-                    transformOrigin: 'center'
-                  }}
-                />
-              </span>
-            </MotionButton>
-          </MotionDiv>
+                >
+                  <MotionSpan
+                    initial={false}
+                    animate={
+                      mobileOpen
+                        ? { y: 5, rotate: 45 }
+                        : { y: 0, rotate: 0 }
+                    }
+                    transition={
+                      prefersReducedMotion
+                        ? { duration: 0 }
+                        : {
+                          duration: 0.38,
+                          delay: mobileOpen ? 0.04 : 0,
+                          ease: NAV_EASE
+                        }
+                    }
+                    style={{
+                      position: 'absolute',
+                      top: 0,
+                      right: 0,
+                      width: '15px',
+                      height: '1.8px',
+                      borderRadius: '999px',
+                      backgroundColor: 'currentColor',
+                      transformOrigin: 'center'
+                    }}
+                  />
+                  <MotionSpan
+                    initial={false}
+                    animate={
+                      mobileOpen
+                        ? { opacity: 0, x: 6, scaleX: 0.2 }
+                        : { opacity: 1, x: 0, scaleX: 1 }
+                    }
+                    transition={
+                      prefersReducedMotion
+                        ? { duration: 0 }
+                        : {
+                          duration: mobileOpen ? 0.22 : 0.3,
+                          delay: mobileOpen ? 0 : 0.08,
+                          ease: NAV_EASE
+                        }
+                    }
+                    style={{
+                      position: 'absolute',
+                      top: '5px',
+                      right: 0,
+                      width: '10px',
+                      height: '1.8px',
+                      borderRadius: '999px',
+                      backgroundColor: 'currentColor',
+                      transformOrigin: 'right center'
+                    }}
+                  />
+                  <MotionSpan
+                    initial={false}
+                    animate={
+                      mobileOpen
+                        ? { y: -5, rotate: -45 }
+                        : { y: 0, rotate: 0 }
+                    }
+                    transition={
+                      prefersReducedMotion
+                        ? { duration: 0 }
+                        : {
+                          duration: 0.38,
+                          delay: mobileOpen ? 0.04 : 0,
+                          ease: NAV_EASE
+                        }
+                    }
+                    style={{
+                      position: 'absolute',
+                      top: '10px',
+                      right: 0,
+                      width: '15px',
+                      height: '1.8px',
+                      borderRadius: '999px',
+                      backgroundColor: 'currentColor',
+                      transformOrigin: 'center'
+                    }}
+                  />
+                </span>
+              </MotionButton>
+            </MotionDiv>
+          </div>
+
+          {/* Always-accessible 3-dots menu for Language & Theme across all viewports */}
+          {renderSettingsMenu()}
         </div>
-
-        {/* Always-accessible 3-dots menu for Language & Theme across all viewports */}
-        {renderSettingsMenu()}
-      </div>
       </div>
 
       {/* Mobile Editorial Neo-Brutalist Backdrop & Floating Drawer */}

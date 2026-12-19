@@ -88,7 +88,8 @@ const Footer = () => {
             <h2 className="footer-heading text-nb-dark">{t('Navigation', 'Navigasi')}</h2>
             <ul className="footer-links">
               <li><Link to="/" onClick={() => playClickSFX()} className="text-nb-muted">Showcase</Link></li>
-              <li><Link to="/home" onClick={() => playClickSFX()} className="text-nb-muted">Home</Link></li>
+              <li><Link to="/home" onClick={() => playClickSFX()} className="text-nb-muted">Me</Link></li>
+              <li><Link to="/services" onClick={() => playClickSFX()} className="text-nb-muted">{t('Services', 'Layanan')}</Link></li>
               <li><Link to="/home#about" onClick={() => playClickSFX()} className="text-nb-muted">About</Link></li>
               <li><Link to="/home#projects" onClick={() => playClickSFX()} className="text-nb-muted">Projects</Link></li>
               <li><Link to="/home#contact" onClick={() => playClickSFX()} className="text-nb-muted">Contact</Link></li>
@@ -99,10 +100,10 @@ const Footer = () => {
           <div className="col-lg-3 col-md-6 col-6">
             <h2 className="footer-heading text-nb-dark">{t('Services', 'Layanan')}</h2>
             <ul className="footer-links">
-              <li><Link to="/home#contact" onClick={() => playClickSFX()} className="text-nb-muted">Landing Page</Link></li>
-              <li><Link to="/home#contact" onClick={() => playClickSFX()} className="text-nb-muted">Company Profile</Link></li>
-              <li><Link to="/home#contact" onClick={() => playClickSFX()} className="text-nb-muted">{t('E-Commerce Website', 'Web Toko Online')}</Link></li>
-              <li><Link to="/home#contact" onClick={() => playClickSFX()} className="text-nb-muted">{t('Travel & Tour Web', 'Web Travel & Tour')}</Link></li>
+              <li><Link to="/services" onClick={() => playClickSFX()} className="text-nb-muted">Landing Page</Link></li>
+              <li><Link to="/services" onClick={() => playClickSFX()} className="text-nb-muted">Company Profile</Link></li>
+              <li><Link to="/services" onClick={() => playClickSFX()} className="text-nb-muted">{t('Custom Web App', 'Aplikasi Web Custom')}</Link></li>
+              <li><Link to="/services" onClick={() => playClickSFX()} className="text-nb-muted">{t('Redesign & SEO', 'Redesign & Optimasi')}</Link></li>
             </ul>
           </div>
 
@@ -129,8 +130,7 @@ const Footer = () => {
         {/* Bottom Bar */}
         <div className="footer-bottom mt-5 pt-4 pb-4" style={{ borderTop: 'var(--nb-border)' }}>
           <div className="footer-bottom-inner d-flex justify-content-between align-items-center flex-wrap">
-            <p className="footer-copyright mb-0 text-nb-muted">&copy; 2025 Putu Agus Prana Dhiva Satvika. All Rights Reserved.</p>
-            <p className="footer-credit mb-0 mt-2 mt-md-0 text-nb-muted">Thanks for Visiting · <span className="text-nb-dark fw-medium">DHIVA</span></p>
+            <p className="footer-copyright mb-0 text-nb-muted">&copy; {new Date().getFullYear()} Putu Agus Prana Dhiva Satvika. All Rights Reserved.</p>
           </div>
         </div>
       </MotionDiv>

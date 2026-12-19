@@ -1167,77 +1167,93 @@ const ShowcaseGallery = ({
             pointerEvents: showHeroMeta && isInteractive ? 'auto' : 'none'
           }}
         >
-          <MotionDiv
-            whileHover={prefersReducedMotion ? undefined : { y: -2 }}
-            whileTap={prefersReducedMotion ? undefined : { scale: 0.97 }}
-          >
-            <Link
-              to="/home#contact"
-              onClick={() => playClickSFX()}
-              className="text-decoration-none position-relative d-inline-flex align-items-center justify-content-center"
-              style={{
-                padding: '9px 26px',
-                color: inkPrimary,
-                fontFamily: "'Space Grotesk', sans-serif",
-                fontSize: '0.76rem',
-                fontWeight: 600,
-                letterSpacing: '0.1em',
-                border: `1px solid ${subtleBorder}`,
-                backgroundColor: 'transparent',
-                transition: 'background-color 0.22s ease, color 0.22s ease, border-color 0.22s ease'
-              }}
+          <div className="showcase-cta-group d-flex flex-wrap align-items-center justify-content-start justify-content-md-end">
+            <MotionDiv
+              whileHover={prefersReducedMotion ? undefined : { y: -2 }}
+              whileTap={prefersReducedMotion ? undefined : { scale: 0.97 }}
             >
-              <span
-                aria-hidden="true"
+              <Link
+                to="/home#contact"
+                onClick={() => playClickSFX()}
+                className="showcase-cta-btn text-decoration-none position-relative d-inline-flex align-items-center justify-content-center"
                 style={{
-                  position: 'absolute',
-                  top: 0,
-                  left: 0,
-                  width: '5px',
-                  height: '5px',
-                  borderTop: `1.5px solid ${subtleBorder}`,
-                  borderLeft: `1.5px solid ${subtleBorder}`
+                  color: inkPrimary,
+                  border: `1px solid ${subtleBorder}`,
+                  backgroundColor: 'transparent'
                 }}
-              />
-              <span
-                aria-hidden="true"
+              >
+                <span
+                  aria-hidden="true"
+                  style={{
+                    position: 'absolute',
+                    top: 0,
+                    left: 0,
+                    width: '5px',
+                    height: '5px',
+                    borderTop: `1.5px solid ${subtleBorder}`,
+                    borderLeft: `1.5px solid ${subtleBorder}`
+                  }}
+                />
+                <span
+                  aria-hidden="true"
+                  style={{
+                    position: 'absolute',
+                    top: 0,
+                    right: 0,
+                    width: '5px',
+                    height: '5px',
+                    borderTop: `1.5px solid ${subtleBorder}`,
+                    borderRight: `1.5px solid ${subtleBorder}`
+                  }}
+                />
+                <span
+                  aria-hidden="true"
+                  style={{
+                    position: 'absolute',
+                    bottom: 0,
+                    left: 0,
+                    width: '5px',
+                    height: '5px',
+                    borderBottom: `1.5px solid ${subtleBorder}`,
+                    borderLeft: `1.5px solid ${subtleBorder}`
+                  }}
+                />
+                <span
+                  aria-hidden="true"
+                  style={{
+                    position: 'absolute',
+                    bottom: 0,
+                    right: 0,
+                    width: '5px',
+                    height: '5px',
+                    borderBottom: `1.5px solid ${subtleBorder}`,
+                    borderRight: `1.5px solid ${subtleBorder}`
+                  }}
+                />
+                LET&apos;S CONNECT
+              </Link>
+            </MotionDiv>
+
+            <MotionDiv
+              whileHover={prefersReducedMotion ? undefined : { y: -2 }}
+              whileTap={prefersReducedMotion ? undefined : { scale: 0.97 }}
+            >
+              <Link
+                to="/services"
+                onClick={() => playClickSFX()}
+                className="showcase-cta-btn text-decoration-none d-inline-flex align-items-center justify-content-center"
                 style={{
-                  position: 'absolute',
-                  top: 0,
-                  right: 0,
-                  width: '5px',
-                  height: '5px',
-                  borderTop: `1.5px solid ${subtleBorder}`,
-                  borderRight: `1.5px solid ${subtleBorder}`
+                  color: canvasBg,
+                  backgroundColor: inkPrimary,
+                  border: `1px solid ${inkPrimary}`,
+                  gap: '7px'
                 }}
-              />
-              <span
-                aria-hidden="true"
-                style={{
-                  position: 'absolute',
-                  bottom: 0,
-                  left: 0,
-                  width: '5px',
-                  height: '5px',
-                  borderBottom: `1.5px solid ${subtleBorder}`,
-                  borderLeft: `1.5px solid ${subtleBorder}`
-                }}
-              />
-              <span
-                aria-hidden="true"
-                style={{
-                  position: 'absolute',
-                  bottom: 0,
-                  right: 0,
-                  width: '5px',
-                  height: '5px',
-                  borderBottom: `1.5px solid ${subtleBorder}`,
-                  borderRight: `1.5px solid ${subtleBorder}`
-                }}
-              />
-              LET&apos;S CONNECT
-            </Link>
-          </MotionDiv>
+              >
+                <span>{t('EXPLORE SERVICES', 'LAYANAN')}</span>
+                <span aria-hidden="true">→</span>
+              </Link>
+            </MotionDiv>
+          </div>
 
           <p
             className="m-0"
