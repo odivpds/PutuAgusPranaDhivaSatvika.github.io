@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 
@@ -7,7 +7,6 @@ const MotionDiv = motion.div;
 const MotionButton = motion.button;
 const MotionSpan = motion.span;
 const NAV_EASE = [0.22, 1, 0.36, 1];
-const SHOW_THEME_TOGGLE = false;
 import { useAudio } from '../context/AudioContext';
 import { useTheme } from '../context/ThemeContext';
 import { useLanguage } from '../context/LanguageContext';
@@ -36,7 +35,9 @@ const Navbar = ({
 }) => {
   const [scrolled, setScrolled] = useState(false);
   const [openMenuRouteKey, setOpenMenuRouteKey] = useState(null);
+  const [openSettingsRouteKey, setOpenSettingsRouteKey] = useState(null);
   const [activeHashState, setActiveHashState] = useState(null);
+  const settingsMenuRef = useRef(null);
   const { playClickSFX } = useAudio();
   const { isDark, toggleTheme } = useTheme();
   const { lang, toggleLang, t } = useLanguage();
@@ -47,10 +48,22 @@ const Navbar = ({
 
   const currentRouteKey = `${normalizedPathname}${location.hash}`;
   const mobileOpen = openMenuRouteKey === currentRouteKey;
+  const settingsOpen = openSettingsRouteKey === currentRouteKey;
+
   const setMobileOpen = (next) => {
     setOpenMenuRouteKey((prev) => {
       const currentlyOpen = prev === currentRouteKey;
       const shouldOpen = typeof next === 'function' ? next(currentlyOpen) : next;
+      if (shouldOpen) setOpenSettingsRouteKey(null);
+      return shouldOpen ? currentRouteKey : null;
+    });
+  };
+
+  const setSettingsOpen = (next) => {
+    setOpenSettingsRouteKey((prev) => {
+      const currentlyOpen = prev === currentRouteKey;
+      const shouldOpen = typeof next === 'function' ? next(currentlyOpen) : next;
+      if (shouldOpen) setOpenMenuRouteKey(null);
       return shouldOpen ? currentRouteKey : null;
     });
   };
@@ -66,19 +79,34 @@ const Navbar = ({
   }, []);
 
   useEffect(() => {
-    if (!mobileOpen) return undefined;
+    if (!mobileOpen && !settingsOpen) return undefined;
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') {
         setOpenMenuRouteKey(null);
+        setOpenSettingsRouteKey(null);
+      }
+    };
+    const handlePointerDown = (e) => {
+      if (
+        settingsOpen &&
+        settingsMenuRef.current &&
+        !settingsMenuRef.current.contains(e.target)
+      ) {
+        setOpenSettingsRouteKey(null);
       }
     };
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [mobileOpen]);
+    window.addEventListener('pointerdown', handlePointerDown);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('pointerdown', handlePointerDown);
+    };
+  }, [mobileOpen, settingsOpen]);
 
   const handleNavClick = (e, item) => {
     playClickSFX();
     setMobileOpen(false);
+    setSettingsOpen(false);
 
     if (item.hash && isHomeRoute) {
       e.preventDefault();
@@ -102,7 +130,6 @@ const Navbar = ({
   const inkPrimary = isDark ? '#f2f1ed' : '#111111';
   const inkMuted = isDark ? '#8f8e88' : '#6b6a65';
   const subtleBorder = isDark ? 'rgba(255, 255, 255, 0.16)' : 'rgba(17, 17, 17, 0.16)';
-  const microShadow = 'none';
   const pillSurface = isDark ? 'rgba(18, 18, 18, 0.88)' : 'rgba(255, 255, 255, 0.78)';
   const activePillBg = isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(17, 17, 17, 0.055)';
 
@@ -223,39 +250,230 @@ const Navbar = ({
     return item.label;
   };
 
-  const renderLangToggle = (heightPx = 28) => (
-    <button
-      type="button"
-      onClick={() => {
-        playClickSFX();
-        toggleLang();
-      }}
-      aria-label={t('Switch language to Indonesian', 'Ganti bahasa ke Inggris')}
-      title={t('Switch to Indonesian (ID)', 'Ganti ke Bahasa Inggris (EN)')}
-      className="border-0 bg-transparent d-inline-flex align-items-center"
-      style={{
-        height: `${heightPx}px`,
-        padding: '0 6px',
-        cursor: 'pointer',
-        flexShrink: 0,
-        gap: '5px',
-        fontFamily: "'Space Grotesk', sans-serif",
-        fontSize: '0.78rem',
-        letterSpacing: '0.02em'
-      }}
+  const renderSettingsMenu = () => (
+    <div
+      ref={settingsMenuRef}
+      style={{ position: 'relative', flexShrink: 0 }}
     >
-      <i
-        className="fas fa-globe"
-        style={{ fontSize: '0.76rem', color: inkMuted, opacity: 0.8 }}
-      />
-      <span style={{ fontWeight: lang === 'en' ? 700 : 500, color: lang === 'en' ? inkPrimary : inkMuted, opacity: lang === 'en' ? 1 : 0.5 }}>
-        EN
-      </span>
-      <span style={{ color: inkMuted, opacity: 0.35, fontWeight: 400 }}>/</span>
-      <span style={{ fontWeight: lang === 'id' ? 700 : 500, color: lang === 'id' ? inkPrimary : inkMuted, opacity: lang === 'id' ? 1 : 0.5 }}>
-        ID
-      </span>
-    </button>
+      <MotionButton
+        type="button"
+        onClick={() => {
+          playClickSFX();
+          setSettingsOpen((prev) => !prev);
+        }}
+        whileTap={prefersReducedMotion ? undefined : { scale: 0.92 }}
+        aria-expanded={settingsOpen}
+        aria-haspopup="menu"
+        aria-controls="navbar-preferences-menu"
+        aria-label={t('Open preferences (language & theme)', 'Buka pengaturan (bahasa & tema)')}
+        title={t('Language & Theme', 'Bahasa & Tema')}
+        className="p-0 d-inline-flex flex-column align-items-center justify-content-center"
+        style={{
+          width: '30px',
+          height: '30px',
+          gap: '3px',
+          background: settingsOpen ? activePillBg : 'transparent',
+          border: `1px solid ${settingsOpen ? subtleBorder : 'transparent'}`,
+          borderRadius: '2px',
+          cursor: 'pointer',
+          transition: prefersReducedMotion
+            ? 'none'
+            : 'background-color 0.22s ease, border-color 0.22s ease'
+        }}
+      >
+        {[0, 1, 2].map((dot) => (
+          <span
+            key={dot}
+            aria-hidden="true"
+            style={{
+              width: '3px',
+              height: '3px',
+              borderRadius: '999px',
+              backgroundColor: inkPrimary,
+              opacity: settingsOpen ? 1 : 0.78,
+              display: 'block'
+            }}
+          />
+        ))}
+      </MotionButton>
+
+      <AnimatePresence>
+        {settingsOpen && (
+          <MotionDiv
+            key="navbar-preferences-menu"
+            id="navbar-preferences-menu"
+            role="menu"
+            aria-label={t('Preferences', 'Pengaturan')}
+            initial={
+              prefersReducedMotion
+                ? { opacity: 0 }
+                : { opacity: 0, y: -8, scale: 0.97 }
+            }
+            animate={
+              prefersReducedMotion
+                ? { opacity: 1 }
+                : { opacity: 1, y: 0, scale: 1 }
+            }
+            exit={
+              prefersReducedMotion
+                ? { opacity: 0 }
+                : { opacity: 0, y: -6, scale: 0.97 }
+            }
+            transition={
+              prefersReducedMotion
+                ? { duration: 0.01 }
+                : { duration: 0.24, ease: NAV_EASE }
+            }
+            style={{
+              position: 'absolute',
+              top: 'calc(100% + 10px)',
+              right: 0,
+              minWidth: '214px',
+              backgroundColor: isDark
+                ? 'rgba(13, 13, 13, 0.98)'
+                : 'rgba(247, 246, 243, 0.98)',
+              backdropFilter: 'blur(14px)',
+              border: `1px solid ${subtleBorder}`,
+              borderRadius: '4px',
+              boxShadow: isDark
+                ? '0 16px 40px rgba(0, 0, 0, 0.55)'
+                : '0 16px 40px rgba(17, 17, 17, 0.08)',
+              padding: '10px',
+              transformOrigin: 'top right',
+              zIndex: 1050
+            }}
+          >
+            <div
+              className="pb-2 mb-2 px-1"
+              style={{
+                borderBottom: `1px solid ${hairline}`,
+                fontSize: '0.64rem',
+                fontWeight: 600,
+                letterSpacing: '0.14em',
+                textTransform: 'uppercase',
+                color: inkMuted
+              }}
+            >
+              {t('Preferences', 'Pengaturan')}
+            </div>
+
+            {/* Language Row */}
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                playClickSFX();
+                toggleLang();
+              }}
+              aria-label={t('Switch language to Indonesian', 'Ganti bahasa ke Inggris')}
+              className="w-100 border-0 bg-transparent d-flex align-items-center justify-content-between px-2 py-2"
+              style={{
+                borderRadius: '2px',
+                cursor: 'pointer',
+                color: inkPrimary,
+                fontSize: '0.78rem',
+                transition: 'background-color 0.2s ease'
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.backgroundColor = activePillBg;
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.backgroundColor = 'transparent';
+              }}
+            >
+              <span className="d-inline-flex align-items-center gap-2" style={{ color: inkMuted, fontSize: '0.74rem', letterSpacing: '0.06em', textTransform: 'uppercase' }}>
+                <i className="fas fa-globe" aria-hidden="true" style={{ fontSize: '0.78rem', width: '14px', textAlign: 'center' }} />
+                <span>{t('Language', 'Bahasa')}</span>
+              </span>
+              <span
+                className="d-inline-flex align-items-center"
+                style={{
+                  gap: '4px',
+                  fontFamily: "'Space Grotesk', sans-serif",
+                  fontSize: '0.74rem',
+                  letterSpacing: '0.04em'
+                }}
+              >
+                <span style={{ fontWeight: lang === 'en' ? 700 : 400, color: lang === 'en' ? inkPrimary : inkMuted, opacity: lang === 'en' ? 1 : 0.45 }}>
+                  EN
+                </span>
+                <span style={{ color: inkMuted, opacity: 0.35 }}>/</span>
+                <span style={{ fontWeight: lang === 'id' ? 700 : 400, color: lang === 'id' ? inkPrimary : inkMuted, opacity: lang === 'id' ? 1 : 0.45 }}>
+                  ID
+                </span>
+              </span>
+            </button>
+
+            <div aria-hidden="true" style={{ height: '1px', backgroundColor: hairline, margin: '4px 6px' }} />
+
+            {/* Theme Row */}
+            <button
+              type="button"
+              role="menuitem"
+              onClick={handleThemeToggle}
+              aria-label={isDark ? t('Switch to light mode', 'Aktifkan mode terang') : t('Switch to dark mode', 'Aktifkan mode gelap')}
+              className="w-100 border-0 bg-transparent d-flex align-items-center justify-content-between px-2 py-2"
+              style={{
+                borderRadius: '2px',
+                cursor: 'pointer',
+                color: inkPrimary,
+                fontSize: '0.78rem',
+                transition: 'background-color 0.2s ease'
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.backgroundColor = activePillBg;
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.backgroundColor = 'transparent';
+              }}
+            >
+              <span className="d-inline-flex align-items-center gap-2" style={{ color: inkMuted, fontSize: '0.74rem', letterSpacing: '0.06em', textTransform: 'uppercase' }}>
+                <i className={`fas ${isDark ? 'fa-moon' : 'fa-sun'}`} aria-hidden="true" style={{ fontSize: '0.78rem', width: '14px', textAlign: 'center' }} />
+                <span>{t('Theme', 'Tema')}</span>
+              </span>
+              <span
+                className="d-inline-flex align-items-center gap-2"
+                style={{
+                  fontSize: '0.72rem',
+                  fontWeight: 500,
+                  letterSpacing: '0.08em',
+                  textTransform: 'uppercase',
+                  color: inkPrimary
+                }}
+              >
+                <span>{isDark ? t('Dark', 'Gelap') : t('Light', 'Terang')}</span>
+                <span
+                  aria-hidden="true"
+                  style={{
+                    width: '28px',
+                    height: '16px',
+                    borderRadius: '999px',
+                    border: `1px solid ${subtleBorder}`,
+                    backgroundColor: isDark ? inkPrimary : 'transparent',
+                    position: 'relative',
+                    display: 'inline-block',
+                    transition: 'background-color 0.22s ease'
+                  }}
+                >
+                  <span
+                    style={{
+                      position: 'absolute',
+                      top: '2px',
+                      left: isDark ? '14px' : '2px',
+                      width: '10px',
+                      height: '10px',
+                      borderRadius: '999px',
+                      backgroundColor: isDark ? '#0b0b0b' : inkPrimary,
+                      transition: 'left 0.22s cubic-bezier(0.22, 1, 0.36, 1)'
+                    }}
+                  />
+                </span>
+              </span>
+            </button>
+          </MotionDiv>
+        )}
+      </AnimatePresence>
+    </div>
   );
 
   const renderDesktopNavItem = (item) => {
@@ -433,19 +651,78 @@ const Navbar = ({
           </MotionDiv>
         </div>
 
-        {/* Right: Desktop Nav Links (persistent dual-track directional slide) */}
-        <nav
-          aria-label={t('Main navigation', 'Navigasi utama')}
-          className="d-none d-lg-flex align-items-center"
-          style={{ gap: '14px', flexShrink: 0 }}
+        {/* Right: Unified Nav Controls + 3-Dots Preferences Menu */}
+        <div
+          className="d-flex align-items-center"
+          style={{ gap: '8px', flexShrink: 0 }}
         >
+          {/* Desktop Nav Links (persistent dual-track directional slide) */}
+          <nav
+            aria-label={t('Main navigation', 'Navigasi utama')}
+            className="d-none d-lg-flex align-items-center"
+            style={{ gap: '14px', flexShrink: 0 }}
+          >
+            <div
+              style={{
+                display: 'grid',
+                alignItems: 'center',
+                overflow: 'hidden',
+                padding: '4px 4px',
+                margin: '-4px 0'
+              }}
+            >
+              <MotionDiv
+                initial={false}
+                animate={
+                  isShowcase
+                    ? { opacity: 1, x: 0 }
+                    : { opacity: 0, x: -22 }
+                }
+                transition={showcaseMenuTransition}
+                aria-hidden={!isShowcase}
+                inert={!isShowcase}
+                className="d-flex align-items-center"
+                style={{
+                  gridArea: '1 / 1',
+                  justifySelf: 'end',
+                  gap: '14px',
+                  pointerEvents: isShowcase ? 'auto' : 'none'
+                }}
+              >
+                {showcaseNavLinks.map(renderDesktopNavItem)}
+              </MotionDiv>
+
+              <MotionDiv
+                initial={false}
+                animate={
+                  !isShowcase
+                    ? { opacity: 1, x: 0 }
+                    : { opacity: 0, x: 28 }
+                }
+                transition={fullMenuTransition}
+                aria-hidden={isShowcase}
+                inert={isShowcase}
+                className="d-flex align-items-center"
+                style={{
+                  gridArea: '1 / 1',
+                  justifySelf: 'end',
+                  gap: '14px',
+                  pointerEvents: !isShowcase ? 'auto' : 'none'
+                }}
+              >
+                {fullNavLinks.map(renderDesktopNavItem)}
+              </MotionDiv>
+            </div>
+          </nav>
+
+          {/* Mobile Right Controls (persistent dual-track directional slide) */}
           <div
+            className="d-grid d-lg-none align-items-center"
             style={{
-              display: 'grid',
-              alignItems: 'center',
               overflow: 'hidden',
               padding: '4px 4px',
-              margin: '-4px 0'
+              margin: '-4px 0',
+              flexShrink: 0
             }}
           >
             <MotionDiv
@@ -453,20 +730,48 @@ const Navbar = ({
               animate={
                 isShowcase
                   ? { opacity: 1, x: 0 }
-                  : { opacity: 0, x: -22 }
+                  : { opacity: 0, x: -18 }
               }
               transition={showcaseMenuTransition}
               aria-hidden={!isShowcase}
               inert={!isShowcase}
-              className="d-flex align-items-center"
+              className="d-flex align-items-center gap-2"
               style={{
                 gridArea: '1 / 1',
                 justifySelf: 'end',
-                gap: '14px',
                 pointerEvents: isShowcase ? 'auto' : 'none'
               }}
             >
-              {showcaseNavLinks.map(renderDesktopNavItem)}
+              {showcaseNavLinks.map((item) => {
+                const active = isActiveLink(item);
+                const isShowcaseButton = item.variant === 'showcase-cta';
+                return (
+                  <Link
+                    key={item.label}
+                    to={item.to}
+                    onClick={(e) => handleNavClick(e, item)}
+                    className="editorial-nav-link text-decoration-none"
+                    style={{
+                      color: active || isShowcaseButton ? inkPrimary : inkMuted,
+                      fontWeight: active || isShowcaseButton ? 500 : 400,
+                      fontSize: '0.74rem',
+                      letterSpacing: '0.1em',
+                      textTransform: 'uppercase',
+                      background: active ? activePillBg : 'transparent',
+                      border:
+                        active || isShowcaseButton
+                          ? `1px solid ${subtleBorder}`
+                          : '1px solid transparent',
+                      boxShadow: 'none',
+                      borderRadius: '2px',
+                      padding: '4px 11px',
+                      whiteSpace: 'nowrap'
+                    }}
+                  >
+                    {getItemLabel(item)}
+                  </Link>
+                );
+              })}
             </MotionDiv>
 
             <MotionDiv
@@ -474,171 +779,18 @@ const Navbar = ({
               animate={
                 !isShowcase
                   ? { opacity: 1, x: 0 }
-                  : { opacity: 0, x: 28 }
+                  : { opacity: 0, x: 18 }
               }
               transition={fullMenuTransition}
               aria-hidden={isShowcase}
               inert={isShowcase}
-              className="d-flex align-items-center"
+              className="d-flex align-items-center gap-2"
               style={{
                 gridArea: '1 / 1',
                 justifySelf: 'end',
-                gap: '14px',
                 pointerEvents: !isShowcase ? 'auto' : 'none'
               }}
             >
-              {fullNavLinks.map(renderDesktopNavItem)}
-            </MotionDiv>
-          </div>
-
-          {renderLangToggle(28)}
-
-          {SHOW_THEME_TOGGLE && (
-            <button
-              type="button"
-              onClick={handleThemeToggle}
-              aria-label={isDark ? 'Aktifkan Light Mode' : 'Aktifkan Dark Mode'}
-              title={isDark ? 'Light Mode' : 'Dark Mode'}
-              className="p-0 d-inline-flex align-items-center justify-content-center"
-              style={{
-                width: '28px',
-                height: '28px',
-                background: pillSurface,
-                color: inkPrimary,
-                border: `1.5px solid ${subtleBorder}`,
-                boxShadow: microShadow,
-                borderRadius: '7px',
-                fontSize: '0.8rem',
-                cursor: 'pointer',
-                flexShrink: 0,
-                transition: 'transform 0.15s ease, box-shadow 0.15s ease'
-              }}
-            >
-              <i className={`fas ${isDark ? 'fa-sun' : 'fa-moon'}`} />
-            </button>
-          )}
-        </nav>
-
-        {/* Mobile Right Controls (persistent dual-track directional slide) */}
-        <div
-          className="d-grid d-lg-none align-items-center"
-          style={{
-            overflow: 'hidden',
-            padding: '4px 4px',
-            margin: '-4px 0',
-            flexShrink: 0
-          }}
-        >
-          <MotionDiv
-            initial={false}
-            animate={
-              isShowcase
-                ? { opacity: 1, x: 0 }
-                : { opacity: 0, x: -18 }
-            }
-            transition={showcaseMenuTransition}
-            aria-hidden={!isShowcase}
-            inert={!isShowcase}
-            className="d-flex align-items-center gap-2"
-            style={{
-              gridArea: '1 / 1',
-              justifySelf: 'end',
-              pointerEvents: isShowcase ? 'auto' : 'none'
-            }}
-          >
-            {showcaseNavLinks.map((item) => {
-              const active = isActiveLink(item);
-              const isShowcaseButton = item.variant === 'showcase-cta';
-              return (
-                <Link
-                  key={item.label}
-                  to={item.to}
-                  onClick={(e) => handleNavClick(e, item)}
-                  className="editorial-nav-link text-decoration-none"
-                  style={{
-                    color: active || isShowcaseButton ? inkPrimary : inkMuted,
-                    fontWeight: active || isShowcaseButton ? 500 : 400,
-                    fontSize: '0.74rem',
-                    letterSpacing: '0.1em',
-                    textTransform: 'uppercase',
-                    background: active ? activePillBg : 'transparent',
-                    border:
-                      active || isShowcaseButton
-                        ? `1px solid ${subtleBorder}`
-                        : '1px solid transparent',
-                    boxShadow: 'none',
-                    borderRadius: '2px',
-                    padding: '4px 11px',
-                    whiteSpace: 'nowrap'
-                  }}
-                >
-                  {getItemLabel(item)}
-                </Link>
-              );
-            })}
-            {renderLangToggle(28)}
-            {SHOW_THEME_TOGGLE && (
-              <button
-                type="button"
-                onClick={handleThemeToggle}
-                aria-label={isDark ? 'Aktifkan Light Mode' : 'Aktifkan Dark Mode'}
-                className="p-0 d-inline-flex align-items-center justify-content-center"
-                style={{
-                  width: '28px',
-                  height: '28px',
-                  background: pillSurface,
-                  color: inkPrimary,
-                  border: `1.5px solid ${subtleBorder}`,
-                  boxShadow: microShadow,
-                  borderRadius: '6px',
-                  fontSize: '0.82rem'
-                }}
-              >
-                <i className={`fas ${isDark ? 'fa-sun' : 'fa-moon'}`} />
-              </button>
-            )}
-          </MotionDiv>
-
-          <MotionDiv
-            initial={false}
-            animate={
-              !isShowcase
-                ? { opacity: 1, x: 0 }
-                : { opacity: 0, x: 18 }
-            }
-            transition={fullMenuTransition}
-            aria-hidden={isShowcase}
-            inert={isShowcase}
-            className="d-flex align-items-center gap-2"
-            style={{
-              gridArea: '1 / 1',
-              justifySelf: 'end',
-              pointerEvents: !isShowcase ? 'auto' : 'none'
-            }}
-          >
-            {renderLangToggle(30)}
-            {SHOW_THEME_TOGGLE && (
-              <MotionButton
-                type="button"
-                onClick={handleThemeToggle}
-                whileTap={prefersReducedMotion ? undefined : { scale: 0.92, x: 1, y: 1 }}
-                aria-label={isDark ? 'Aktifkan Light Mode' : 'Aktifkan Dark Mode'}
-                className="p-0 d-inline-flex align-items-center justify-content-center"
-                style={{
-                  width: '30px',
-                  height: '30px',
-                  background: pillSurface,
-                  color: inkPrimary,
-                  border: `1.5px solid ${subtleBorder}`,
-                  boxShadow: microShadow,
-                  borderRadius: '7px',
-                  fontSize: '0.82rem',
-                  cursor: 'pointer'
-                }}
-              >
-                <i className={`fas ${isDark ? 'fa-sun' : 'fa-moon'}`} />
-              </MotionButton>
-            )}
 
             <MotionButton
               type="button"
@@ -809,6 +961,10 @@ const Navbar = ({
             </MotionButton>
           </MotionDiv>
         </div>
+
+        {/* Always-accessible 3-dots menu for Language & Theme across all viewports */}
+        {renderSettingsMenu()}
+      </div>
       </div>
 
       {/* Mobile Editorial Neo-Brutalist Backdrop & Floating Drawer */}
