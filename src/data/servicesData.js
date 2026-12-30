@@ -163,8 +163,8 @@ export const PRICING_PACKAGES = [
     code: '01A',
     tabLabel: { en: 'Landing Page', id: 'Landing Page' },
     name: {
-      en: 'Landing Page (1 Conversion-Focused Page)',
-      id: 'Landing Page (1 Halaman Fokus Konversi)'
+      en: 'Conversion Landing Page',
+      id: 'Landing Page Fokus Konversi'
     },
     bestFor: {
       en: 'UMKM, local brands, professional services, or product launches.',
@@ -198,8 +198,8 @@ export const PRICING_PACKAGES = [
     code: '01B',
     tabLabel: { en: 'Company Profile', id: 'Company Profile' },
     name: {
-      en: 'Company Profile (Multi-Page)',
-      id: 'Company Profile (Multi-Halaman)'
+      en: 'Multi-Page Company Profile',
+      id: 'Company Profile Multi-Halaman'
     },
     bestFor: {
       en: 'Growing businesses, agencies, hospitality brands, and established organizations.',
@@ -233,8 +233,8 @@ export const PRICING_PACKAGES = [
     code: '02',
     tabLabel: { en: 'Custom Web App', id: 'Custom Web App' },
     name: {
-      en: 'Custom Web Application (Full-Stack — MVP / Mid-Scale System)',
-      id: 'Custom Web Application (Full-Stack — MVP / Sistem Bisnis Skala Menengah)'
+      en: 'Custom Full-Stack Web App',
+      id: 'Aplikasi Web Full-Stack'
     },
     bestFor: {
       en: 'Startups, internal company systems (HRIS, inventory, POS), booking platforms, or catalogs with automated payments.',
@@ -275,7 +275,7 @@ export const PRICING_PACKAGES = [
     tabLabel: { en: 'Redesign & SEO', id: 'Redesign & Optimasi' },
     name: {
       en: 'Website Redesign & Optimization',
-      id: 'Website Redesign & Optimization'
+      id: 'Redesign & Optimasi Website'
     },
     bestFor: {
       en: 'Businesses with an existing website that feels outdated, slow, or not mobile-friendly.',

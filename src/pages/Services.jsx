@@ -91,7 +91,6 @@ const Services = () => {
                     className="btn btn-accent services-cta-btn"
                   >
                     {pick(SERVICES_HERO.primaryCta)}
-                    <span className="ms-2" aria-hidden="true">↘</span>
                   </a>
                   <a
                     href="#services-pricing"
@@ -346,7 +345,6 @@ const Services = () => {
                         rel="noopener noreferrer"
                         className="btn btn-accent services-cta-btn"
                       >
-                        <i className="fab fa-whatsapp me-2" aria-hidden="true" />
                         {t('Discuss This Package', 'Diskusikan Paket Ini')}
                       </a>
                     </div>
@@ -406,7 +404,6 @@ const Services = () => {
                         rel="noopener noreferrer"
                         className="btn btn-outline-accent services-cta-btn w-100"
                       >
-                        <i className="fab fa-whatsapp me-2" aria-hidden="true" />
                         {t('Inquire About Package', 'Tanyakan Paket')} {pkg.code}
                       </a>
                     </div>
@@ -538,7 +535,6 @@ const Services = () => {
             </h2>
             <Link to="/home#projects" className="services-proof-link">
               <span>{pick(SERVICES_SOCIAL_PROOF.workLinkLabel)}</span>
-              <span className="services-proof-link-arrow" aria-hidden="true">→</span>
             </Link>
           </div>
 
@@ -601,7 +597,6 @@ const Services = () => {
                 className="btn btn-accent services-cta-btn"
               >
                 {pick(SERVICES_FINAL_CTA.connectLabel)}
-                <span className="ms-2" aria-hidden="true">→</span>
               </Link>
               <a
                 href={finalWhatsappHref}
@@ -609,7 +604,6 @@ const Services = () => {
                 rel="noopener noreferrer"
                 className="btn btn-outline-accent services-cta-btn"
               >
-                <i className="fab fa-whatsapp me-2" aria-hidden="true" />
                 {pick(SERVICES_FINAL_CTA.whatsappLabel)}
               </a>
             </div>
